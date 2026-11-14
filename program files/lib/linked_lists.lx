@@ -41,8 +41,7 @@ linked_list_create:
 //   Allocates and initializes a new list node with data payload.
 // =============================================================================
 linked_list_create_node:
-	push r7
-	push r4
+	pushm { r7 r4 }
 
 	mov r4 r1
 
@@ -52,8 +51,7 @@ linked_list_create_node:
 	sw r4 [r1 + #0]
 	sw r0 [r1 + #1]
 
-	pop r4
-	pop r7
+	popm { r7 r4 }
 	ret
 
 
@@ -64,9 +62,7 @@ linked_list_create_node:
 //   Inserts a new node with data at the front of the linked list.
 // =============================================================================
 linked_list_insert_at_front:
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r4 r1
 	mov r5 r2
@@ -83,9 +79,7 @@ linked_list_insert_at_front:
 	addi r2 r2 #1
 	sw r2 [r4 + #1]
 
-	pop r5
-	pop r4
-	pop r7
+	popm {r4 r5 r7}
 	ret
 
 
@@ -98,9 +92,7 @@ linked_list_insert_at_front:
 linked_list_insert_at_index:
 	beq r3 r0 linked_list_insert_at_front
 
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r4 r1
 	mov r5 r2
@@ -140,9 +132,7 @@ linked_list_insert_at_index:
 		call linked_list_insert_at_front
 
 	.insert_done:
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 		ret
 
 
@@ -156,9 +146,7 @@ linked_list_remove_at_index:
 	lw r3 [r1 + #0]
 	beq r3 r0 .remove_exit
 
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r4 r1
 	mov r3 r2
@@ -203,9 +191,7 @@ linked_list_remove_at_index:
 		sw r2 [r4 + #1]
 
 	.remove_done:
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 
 	.remove_exit:
 		ret
@@ -218,9 +204,7 @@ linked_list_remove_at_index:
 //   Prints the linked list contents and size to the console.
 // =============================================================================
 linked_list_print_list:
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r4 r1
 
@@ -259,9 +243,7 @@ linked_list_print_list:
 		call prints
 
 		subi r6 r6 #10
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 		ret
 
 	.size_str:
@@ -281,9 +263,7 @@ linked_list_print_list:
 //   Frees all nodes and the list descriptor itself.
 // =============================================================================
 linked_list_destroy:
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r4 r1
 	lw r5 [r4 + #0]
@@ -304,7 +284,5 @@ linked_list_destroy:
 		mov r1 r4
 		call free
 
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 		ret

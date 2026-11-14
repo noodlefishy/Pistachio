@@ -46,9 +46,7 @@ prints:
 //   r1: CharArray = Original pointer to start of buffer
 // =============================================================================
 readln:
-	push r4
-	push r5
-	push r1
+	pushm {r4 r5 r1}
 
 	movi r2 0xFF01
 	movi r3 0xFF02
@@ -75,9 +73,7 @@ readln:
 	.done:
 		sw r0 [r1 + #0] // Null-terminate string cleanly!
 
-		pop r1
-		pop r5
-		pop r4
+		popm {r4 r5 r1}
 		ret
 
 
@@ -94,9 +90,7 @@ readln:
 //   - Caller must call free on r1.
 // =============================================================================
 readln_dynamic:
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	movi r5 0
 	movi r1 8
@@ -128,7 +122,5 @@ readln_dynamic:
 
 		pop r2
 		mov r1 r4
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 		ret

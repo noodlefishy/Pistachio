@@ -38,12 +38,9 @@ heap_init:
 //   - Transfers heap ownership: Caller is responsible for calling free on r1.
 // =============================================================================
 alloc:
-	push r7
-	push r4
-	push r5
+	pushm {r7 r5 r4}
 
 	addi r1 r1 #1
-
 	movi r2 #1
 	and r2 r1 r2
 	beq r2 r0 .size_even
@@ -85,9 +82,8 @@ alloc:
 
 	.done_alloc:
 		addi r1 r4 #1
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
+
 		ret
 
 	.next_block:
@@ -98,9 +94,7 @@ alloc:
 
 	.out_of_memory:
 		clr r1
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 		ret
 
 

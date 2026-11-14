@@ -19,9 +19,7 @@
 //   Draws a 3x5 character from internal font at (x, y) with color.
 // =============================================================================
 gfx_draw_char:
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r7 r4
 	mov r5 r6
@@ -97,9 +95,7 @@ gfx_draw_char:
 
 	.char_done:
 		subi r6 r6 #4
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 		ret
 
 
@@ -110,9 +106,7 @@ gfx_draw_char:
 //   Draws a null-terminated string using 3x5 font at (x, y).
 // =============================================================================
 gfx_draw_string:
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r7 r4
 	mov r5 r6
@@ -144,9 +138,7 @@ gfx_draw_string:
 
 	.str_done:
 		subi r6 r6 #4
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 		ret
 
 
@@ -288,9 +280,7 @@ gfx_draw_v_line:
 //   Draws an arbitrary line between (x0, y0) and (x1, y1) using Bresenham's algorithm.
 // =============================================================================
 gfx_draw_line:
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r7 r5
 	mov r5 r6
@@ -368,9 +358,7 @@ gfx_draw_line:
 
 	.draw_done:
 		subi r6 r6 8
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 		ret
 
 
@@ -381,9 +369,7 @@ gfx_draw_line:
 //   Fills a rectangle at (x, y) with width w, height h, and color.
 // =============================================================================
 gfx_fill_rect:
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r7 r5
 	mov r5 r6
@@ -417,9 +403,7 @@ gfx_fill_rect:
 
 	.rect_done:
 		subi r6 r6 #3
-		pop r5
-		pop r4
-		pop r7
+		popm {r4 r5 r7}
 		ret
 
 
@@ -430,9 +414,7 @@ gfx_fill_rect:
 //   Draws the outline of a rectangle at (x, y) with width w, height h, and color.
 // =============================================================================
 gfx_draw_rect:
-	push r7
-	push r4
-	push r5
+	pushm {r4 r5 r7}
 
 	mov r7 r5
 	mov r5 r6
@@ -472,9 +454,7 @@ gfx_draw_rect:
 	call gfx_draw_v_line
 
 	subi r6 r6 #5
-	pop r5
-	pop r4
-	pop r7
+	popm {r4 r5 r7}
 	ret
 
 

@@ -289,9 +289,7 @@ str_tox:
 //   r2: ShortArray = Argument values array pointer
 // =============================================================================
 printf:
-	push r7
-	push r4
-	push r5
+	pushm {r7 r5 r4}
 
 	mov r4 r1
 	mov r5 r2
@@ -386,9 +384,7 @@ printf:
 		jalr r0 r7 #0
 
 	.printf_done:
-		pop r5
-		pop r4
-		pop r7
+		popm {r7 r5 r4}
 		ret
 
 	printf_buf:

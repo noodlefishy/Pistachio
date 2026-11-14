@@ -1,0 +1,42 @@
+// =============================================================================
+// MODULE: System Constants & MMIO Definitions (lib/constants.lx)
+//
+// Description:
+//   Provides shared .equ constants for magic values, bit masks, and MMIO addresses.
+// =============================================================================
+
+// Magic & Bitwise Constants
+.equ AONS 0xFFFF
+.equ SBIT 0x8000
+.equ MXIT 0x7FFF
+.equ UNIT 1
+.equ M_OC 0xE000
+.equ M_RA 0x1C00
+.equ M_RB 0x0380
+.equ M_RC 0x0007
+.equ M_I7 0x007F
+.equ M_I10 0x03FF
+.equ S_OC 13
+.equ S_RA 10
+.equ S_RB 7
+.equ HPLI 63
+.equ LNLI -64
+.equ HUI 0x03FF
+.equ M_LB 0x00FF
+.equ M_UB 0xFF00
+.equ LBMK 0x00FF
+.equ UBMK 0xFF00
+
+// MMIO Base & Register Addresses
+.equ MMIO_CONS 0xFF00
+.equ MMIO_DISP 0xFF03
+.equ MMIO_PIT 0xFF10
+.equ MMIO_PIC 0xFF20
+.equ MMIO_DMA 0xFF30
+.equ MMIO_PACK 0xFF60
+.equ MMIO_NET 0xFF70
+.equ MMIO_DISK 0xFF80
+.equ CPU_EPC 0xFFE0
+.equ CPU_PBR 0xFFE1
+.equ CPU_PLR 0xFFE2
+.equ CPU_FLAGS 0xFFE3

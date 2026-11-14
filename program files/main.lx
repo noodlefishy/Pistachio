@@ -1,9 +1,9 @@
 main:
 	syscall #2
 
-//	movi r1 0xFF00
-// 	movi r2 #104
-//	sw   r2 [r1 + #0]
+	movi r1 0xFF00
+ 	movi r2 #104
+	sw   r2 [r1 + #0]
 	movi r1 20000
 	.burn_time:
 		subi r1 r1 1

@@ -7,10 +7,11 @@ import java.io.*
 
 class ObjectExcreter(
     val file: File,
-    private val sharedConstants: Map<String, Short> = emptyMap()
+    private val sharedConstants: Map<String, Short> = emptyMap(),
+    private val emitWarnings: Boolean = true
 ) {
     fun generate(): ObjectFile {
-        val parser = Parser(file, 0, sharedConstants)
+        val parser = Parser(file, 0, sharedConstants, emitWarnings = emitWarnings)
         val instructions: List<Instruction> = parser.decode()
         val machineCode: List<UShort> = Backend.encode(instructions)
         val symbols: MutableList<SymbolTable> = mutableListOf()

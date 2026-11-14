@@ -493,7 +493,10 @@ gfx_draw_sprite:
 	// Multiply width * height to get total pixels (r3 * r4)
 	mov r1 r3
 	mov r2 r4
+
+	push r7
 	call multiply    // r1 = total pixels
+	pop r7
 
 	movi r4 0xFF30
 	sw r5 [r4 + #0]  // Source = Sprite RAM Array (r5)

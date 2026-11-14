@@ -29,9 +29,13 @@ fun linkUserSources(
 	libraryPaths: List<String> = emptyList(),
 	baseAddress: UShort = 0u
 ): LinkedProgram {
+	val userFiles = expandPaths(inputPaths).map { File(it).canonicalPath }.toSet()
 	val expandedPaths = expandPaths(inputPaths + libraryPaths)
 	val sharedConstants = ConstantScanner.preScanFiles(expandedPaths)
-	val objects = expandedPaths.map { path -> ObjectExcreter(getFileOrThrow(path), sharedConstants).generate() }
+	val objects = expandedPaths.map { path ->
+		val isUserSource = File(path).canonicalPath in userFiles
+		ObjectExcreter(getFileOrThrow(path), sharedConstants, emitWarnings = isUserSource).generate()
+	}
 	val linker = Linker(*objects.toTypedArray(), baseAddressUnsedRightNow = baseAddress)
 	val symbolMap = linker.passOne()
 	val machineCode = linker.passTwo(symbolMap).toList()

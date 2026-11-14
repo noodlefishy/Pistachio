@@ -50,6 +50,7 @@ class Parser(
         val statements = mutableListOf<Statement>()
         val definedLabels = mutableSetOf<String>()
         val labelOnlyLineScopes = mutableListOf<Pair<Int, String>>()
+        var pendingLabelForNextStmt = false
 
         for (lineTokens in lines) {
             val reader = TokenReader(lineTokens)
@@ -68,6 +69,7 @@ class Parser(
 
                 if (!reader.hasNext()) {
                     labelOnlyLineScopes += first.line to labelName
+                    pendingLabelForNextStmt = true
                     continue
                 }
             }
@@ -87,8 +89,10 @@ class Parser(
 
                 val stmt = builder(reader, opToken.line, opToken.column)
                 stmt.scope = ctx.currentGlobalScope
-                stmt.hasLabelOnLine = hadLabel
+                stmt.hasLabelOnLine = hadLabel || pendingLabelForNextStmt
+                pendingLabelForNextStmt = false
                 statements.add(stmt)
+
 
                 if (stmt is DirectiveSpace) stmt.evaluateSize(ctx)
 

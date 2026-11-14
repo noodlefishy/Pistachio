@@ -11,16 +11,14 @@ object StaticAnalyser {
 		fileName: String,
 		statements: List<Statement>,
 		context: ParserContext,
-		definedLabels: Set<String>
+		@Suppress("UNUSED_PARAMETER") definedLabels: Set<String> = emptySet()
 	) {
 		val warnings = context.warnings
-		val referencedLabels = mutableSetOf<String>()
 
 		// 1. Per-statement safety checks
 		for (i in statements.indices) {
 			val stmt = statements[i]
 
-			collectReferencedLabels(stmt, referencedLabels)
 			checkZeroRegisterWrite(fileName, stmt, warnings)
 			checkImmediateRanges(fileName, stmt, context, warnings)
 			checkStackPointerMisuse(fileName, stmt, warnings)
@@ -29,17 +27,7 @@ object StaticAnalyser {
 			checkUnreachableCode(fileName, stmt, statements.getOrNull(i + 1), warnings)
 		}
 
-		// 2. Unused local dot-labels
-		for (label in definedLabels) {
-			if (label.contains(".") && !label.startsWith(".") && label !in referencedLabels) {
-				warnings += CompilerWarning(
-					fileName, 0, "Unused Label",
-					"Local label '$label' is defined but never referenced"
-				)
-			}
-		}
-
-		// 3. Subroutine-level ABI & stack balance checks (for scopes containing 'ret')
+		// 2. Subroutine-level ABI & stack balance checks (for scopes containing 'ret')
 		val byScope = statements.groupBy { it.scope }
 		for ((scopeName, body) in byScope) {
 			if (scopeName.isBlank()) continue
@@ -58,6 +46,7 @@ object StaticAnalyser {
 				"addi", "lw" -> stmt.r1
 				else -> null
 			}
+
 			is MacroMovi -> stmt.r1
 			is MacroLli -> stmt.r1
 			is MacroMov -> stmt.rA
@@ -93,6 +82,7 @@ object StaticAnalyser {
 					)
 				}
 			}
+
 			is MacroSubi -> {
 				val v = stmt.tryEvalImm(stmt.imm, context)?.toInt() ?: return
 				if (-v !in -64..63) {
@@ -102,6 +92,7 @@ object StaticAnalyser {
 					)
 				}
 			}
+
 			is RIStatement -> {
 				val v = stmt.tryEvalImm(stmt.arg, context)?.toInt() ?: return
 				if (v !in 0..1023) {
@@ -111,6 +102,7 @@ object StaticAnalyser {
 					)
 				}
 			}
+
 			is MacroSyscall -> {
 				val v = stmt.tryEvalImm(stmt.arg, context)?.toInt() ?: return
 				if (v <= 0 || v > 63) {
@@ -169,6 +161,7 @@ object StaticAnalyser {
 					"'mov ${stmt.rA} ${stmt.rB}' has no effect"
 				)
 			}
+
 			is RRIStatement if stmt.op == "addi" && stmt.r1 == stmt.r2 -> {
 				val imm = stmt.tryEvalImm(stmt.arg, context)?.toInt()
 				if (imm == 0) {
@@ -178,6 +171,7 @@ object StaticAnalyser {
 					)
 				}
 			}
+
 			is MacroSubi if stmt.rA == stmt.rB -> {
 				val imm = stmt.tryEvalImm(stmt.imm, context)?.toInt()
 				if (imm == 0) {
@@ -248,6 +242,7 @@ object StaticAnalyser {
 		val clobberedCallee = mutableMapOf<RegisterType, Int>()
 		val pushSeq = mutableListOf<RegisterType>()
 		val popSeq = mutableListOf<RegisterType>()
+		val retCount = body.count { it is MacroRet }
 
 		for (stmt in body) {
 			when (stmt) {
@@ -257,10 +252,12 @@ object StaticAnalyser {
 					if (stmt.r1 == RegisterType.R7) savedR7 = true
 					if (stmt.r1 == RegisterType.R4 || stmt.r1 == RegisterType.R5) savedCallee += stmt.r1
 				}
+
 				is MacroPop -> {
 					popCount++
 					popSeq += stmt.r1
 				}
+
 				is MacroPushm -> {
 					pushCount += stmt.regs.size
 					pushSeq += stmt.regs
@@ -268,10 +265,12 @@ object StaticAnalyser {
 					stmt.regs.filter { it == RegisterType.R4 || it == RegisterType.R5 }
 						.forEach { savedCallee += it }
 				}
+
 				is MacroPopm -> {
 					popCount += stmt.regs.size
 					popSeq += stmt.regs.reversed()
 				}
+
 				is MacroCall -> hasCall = true
 				else -> {
 					val written = writtenRegister(stmt)
@@ -296,15 +295,22 @@ object StaticAnalyser {
 			)
 		}
 
-		if (pushCount != popCount) {
+		if (retCount == 1) {
+			if (pushCount != popCount) {
+				warnings += CompilerWarning(
+					fileName, body.first().line, "Stack Imbalance",
+					"Subroutine '$scopeName' has $pushCount push(es) and $popCount pop(s) before 'ret'"
+				)
+			} else if (pushSeq.size >= 2 && pushSeq == popSeq && pushSeq.distinct().size >= 2) {
+				warnings += CompilerWarning(
+					fileName, body.first().line, "LIFO Stack Order",
+					"Subroutine '$scopeName' pops $popSeq in the same order they were pushed (expected reverse order)"
+				)
+			}
+		} else if (pushCount > 0 && popCount == 0) {
 			warnings += CompilerWarning(
 				fileName, body.first().line, "Stack Imbalance",
-				"Subroutine '$scopeName' has $pushCount push(es) and $popCount pop(s) before 'ret'"
-			)
-		} else if (pushSeq.size >= 2 && pushSeq == popSeq && pushSeq.distinct().size >= 2) {
-			warnings += CompilerWarning(
-				fileName, body.first().line, "LIFO Stack Order",
-				"Subroutine '$scopeName' pops $popSeq in the same order they were pushed (expected reverse order)"
+				"Subroutine '$scopeName' pushes $pushCount time(s) but never pops before returning"
 			)
 		}
 	}
@@ -323,41 +329,5 @@ object StaticAnalyser {
 		is MacroSub -> stmt.rA
 		is MacroSubi -> stmt.rA
 		else -> null
-	}
-
-	private fun collectReferencedLabels(stmt: Statement, out: MutableSet<String>) {
-		fun record(arg: Argument) {
-			if (arg is SymArg) {
-				val scoped = if (arg.name.startsWith(".")) stmt.scope + arg.name else arg.name
-				out += scoped
-			} else if (arg is ExprArg) {
-				collectExprSyms(arg.expr, stmt.scope, out)
-			}
-		}
-
-		when (stmt) {
-			is RRIStatement -> record(stmt.arg)
-			is RIStatement -> record(stmt.arg)
-			is SmartBranchStatement -> record(stmt.target)
-			is MacroMovi -> record(stmt.arg)
-			is MacroLli -> record(stmt.arg)
-			is MacroCall -> record(stmt.arg)
-			is MacroBlt -> record(stmt.target)
-			is MacroBgt -> record(stmt.target)
-			is DirectiveFillImmediate -> record(stmt.valueArg)
-			is DirectiveFillArray -> stmt.elements.forEach(::record)
-		}
-	}
-
-	private fun collectExprSyms(node: ExprNode, scope: String, out: MutableSet<String>) {
-		when (node) {
-			is ExprNode.SymbolRef -> out += if (node.name.startsWith(".")) scope + node.name else node.name
-			is ExprNode.UnaryMinus -> collectExprSyms(node.inner, scope, out)
-			is ExprNode.Binary -> {
-				collectExprSyms(node.left, scope, out)
-				collectExprSyms(node.right, scope, out)
-			}
-			else -> {}
-		}
 	}
 }

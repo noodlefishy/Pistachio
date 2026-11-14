@@ -86,7 +86,7 @@ k_irq_timer:
 	lw r3 [r0 + #60]
 	lw r4 [r0 + #59]
 	lw r5 [r0 + #58]
-	lw r6 [r0 + #57]
+	lw r6 [r0 + #57] // @suppress
 	lw r7 [r0 + #56]
 	jalr r0 r0 #15
 

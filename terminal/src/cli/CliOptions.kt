@@ -13,6 +13,7 @@ data class CliFlags(
 	val isDebugF: Boolean,
 	val isProfile: Boolean,
 	val outPath: String?,
+	val libraryPaths: List<String>,
 	val positionalArgs: List<String>
 ) {
 	val resolvedOutPath: String get() = outPath ?: "out.bin"
@@ -25,6 +26,7 @@ data class CliFlags(
 			var isDebugF = false
 			var isProfile = false
 			var outPath: String? = null
+			val libraryPaths = mutableListOf<String>()
 			val positional = mutableListOf<String>()
 
 			var i = 0
@@ -38,12 +40,18 @@ data class CliFlags(
 						if (i + 1 >= args.size) throw IllegalArgumentException("Missing output path after -o")
 						outPath = args[++i]
 					}
+
+					"-l" -> {
+						if (i + 1 >= args.size) throw IllegalArgumentException("Missing library path after -l")
+						libraryPaths.add(args[++i])
+					}
+
 					else -> positional.add(arg)
 				}
 				i++
 			}
 
-			return CliFlags(shouldDump, isDebug, isDebugF, isProfile, outPath, positional)
+			return CliFlags(shouldDump, isDebug, isDebugF, isProfile, outPath, libraryPaths, positional)
 		}
 	}
 }
@@ -57,17 +65,17 @@ fun getFileOrThrow(path: String): File {
 fun expandPaths(inputPaths: List<String>): List<String> {
 	val expanded = mutableListOf<String>()
 	for (path in inputPaths) {
-		val file = File(path)
+		val file = getFileOrThrow(path)
 		if (file.isDirectory) {
-			file.list()?.forEach { child ->
-				expanded.add("${file.absolutePath}/$child")
+			file.listFiles()?.filter { it.isFile }?.forEach { child ->
+				expanded.add(child.absolutePath)
 			}
 		} else {
-			expanded.add(path)
+			expanded.add(file.absolutePath)
 		}
 	}
 	if (expanded.isEmpty()) throw IllegalArgumentException("No input files resolved")
-	return expanded
+	return expanded.distinctBy { File(it).canonicalPath }
 }
 
 fun loadConfig() {

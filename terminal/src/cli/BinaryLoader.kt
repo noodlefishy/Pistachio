@@ -1,21 +1,14 @@
 package io.cuttlefish.cli
 
-import io.cuttlefish.backend.Backend
-import io.cuttlefish.linking.Linker
-import io.cuttlefish.linking.LinkerException
-import io.cuttlefish.linking.ObjectExcreter
-import io.cuttlefish.linking.RelocationType
-import io.cuttlefish.parsing.Parser
+import io.cuttlefish.linking.*
 import java.io.File
 
 data class BinaryImage(
-	val baseAddress: UShort,
-	val words: List<UShort>
+	val baseAddress: UShort, val words: List<UShort>
 )
 
 data class LinkedProgram(
-	val words: List<UShort>,
-	val symbolMap: Map<String, UShort>
+	val words: List<UShort>, val symbolMap: Map<String, UShort>
 )
 
 fun readBinaryImage(file: File): BinaryImage {
@@ -28,8 +21,10 @@ fun readBinaryImage(file: File): BinaryImage {
 	return BinaryImage(baseAddr, words)
 }
 
-fun linkUserSources(inputPaths: List<String>, baseAddress: UShort = 0u): LinkedProgram {
-	val expandedPaths = expandPaths(inputPaths)
+fun linkUserSources(
+	inputPaths: List<String>, libraryPaths: List<String> = emptyList(), baseAddress: UShort = 0u
+): LinkedProgram {
+	val expandedPaths = expandPaths(inputPaths + libraryPaths)
 	val objects = expandedPaths.map { path -> ObjectExcreter(getFileOrThrow(path)).generate() }
 	val linker = Linker(*objects.toTypedArray(), baseAddressUnsedRightNow = baseAddress)
 	val symbolMap = linker.passOne()
@@ -37,38 +32,67 @@ fun linkUserSources(inputPaths: List<String>, baseAddress: UShort = 0u): LinkedP
 	return LinkedProgram(machineCode, symbolMap)
 }
 
-fun assembleAndLinkKernel(kernelFile: File): LinkedProgram {
-	val parser = Parser(kernelFile, 0.toShort())
-	val instructions = parser.decode()
-	val words = Backend.encode(instructions).toMutableList()
-
-	for ((offset1, name, type) in parser.relocations) {
-		val targetAddr = parser.symbolTable[name]?.toUShort()
-			?: throw LinkerException(kernelFile.absolutePath, name, "Unresolved symbol in kernel")
-		val offset = offset1.toInt()
-		val currentWord = words[offset]
-
-		val patched = when (type) {
-			RelocationType.ABS_16 -> targetAddr
-			RelocationType.ABS_LUI -> {
-				val top10 = ((targetAddr.toInt() ushr 6) and 0x3FF).toUShort()
-				currentWord or top10
-			}
-			RelocationType.ABS_LLI -> {
-				val bottom6 = (targetAddr.toInt() and 0x3F).toUShort()
-				currentWord or bottom6
-			}
-			RelocationType.REL_7 -> {
-				val offsetVal = targetAddr.toInt() - (offset + 1)
-				if (offsetVal !in -64..63) {
-					throw IllegalStateException("Kernel branch target '$name' out of range: $offsetVal")
-				}
-				(currentWord.toInt() or (offsetVal and 0x7F)).toUShort()
-			}
-		}
-		words[offset] = patched
+fun assembleAndLinkKernel(
+	kernelFile: File, libraryPaths: List<String> = emptyList()
+): LinkedProgram {
+	val libFiles = if (libraryPaths.isEmpty()) emptyList() else expandPaths(libraryPaths)
+	val allFiles = listOf(kernelFile.absolutePath) + libFiles.filter {
+		File(it).canonicalPath != kernelFile.canonicalPath
 	}
 
-	val symbolMap = parser.symbolTable.mapValues { it.value.toUShort() }
-	return LinkedProgram(words, symbolMap)
+	val objects = allFiles.map { ObjectExcreter(getFileOrThrow(it)).generate() }
+
+	// Pin kernel.lx at 0x0000 (no 3-word main bootstrap), then append libraries sequentially
+	var currentOffset = 0
+	val baseOffsets = mutableMapOf<ObjectFile, Int>()
+	val globalSymbols = mutableMapOf<String, UShort>()
+
+	for (obj in objects) {
+		baseOffsets[obj] = currentOffset
+		for (sym in obj.symbolTables) {
+			if (sym.type == SymbolType.Export) {
+				if (sym.name in globalSymbols) {
+					throw IllegalStateException("Duplicate symbol in kernel link: '${sym.name}'")
+				}
+				globalSymbols[sym.name] = (currentOffset + sym.offset.toInt()).toUShort()
+			}
+		}
+		currentOffset += obj.payload.size
+	}
+
+	val words = objects.flatMap { it.payload }.toMutableList()
+
+	for (obj in objects) {
+		val objBase = baseOffsets[obj]!!
+		for ((relOffset, name, type) in obj.relocationTable) {
+			val targetAddr =
+				globalSymbols[name] ?: throw LinkerException(obj.header.fileName, name, "Unresolved symbol in kernel")
+			val instrIdx = objBase + relOffset.toInt()
+			val currentWord = words[instrIdx]
+
+			val patched = when (type) {
+				RelocationType.ABS_16 -> targetAddr
+				RelocationType.ABS_LUI -> {
+					val top10 = ((targetAddr.toInt() ushr 6) and 0x3FF).toUShort()
+					currentWord or top10
+				}
+
+				RelocationType.ABS_LLI -> {
+					val bottom6 = (targetAddr.toInt() and 0x3F).toUShort()
+					currentWord or bottom6
+				}
+
+				RelocationType.REL_7 -> {
+					val offsetVal = targetAddr.toInt() - (instrIdx + 1)
+					if (offsetVal !in -64..63) {
+						throw IllegalStateException("Kernel branch target '$name' out of range: $offsetVal")
+					}
+					(currentWord.toInt() or (offsetVal and 0x7F)).toUShort()
+				}
+			}
+			words[instrIdx] = patched
+		}
+	}
+
+	return LinkedProgram(words, globalSymbols)
 }

@@ -24,7 +24,7 @@ suspend fun handleBuild(args: List<String>) {
 	if (flags.positionalArgs.isEmpty()) throw IllegalArgumentException("Missing input files for -b")
 
 	val baseAddr = MemoryMapRanges.userLandRange.first // 0x3000
-	val linked = linkUserSources(flags.positionalArgs, baseAddr.toUShort())
+	val linked = linkUserSources(flags.positionalArgs, flags.libraryPaths, baseAddr.toUShort())
 
 	File(flags.resolvedOutPath).writeText("@$baseAddr\n" + linked.words.joinToString("\n"))
 

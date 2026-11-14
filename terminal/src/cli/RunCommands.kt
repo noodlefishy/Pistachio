@@ -16,10 +16,11 @@ suspend fun handleCompileAndRun(args: List<String>) {
 	if (flags.positionalArgs.isEmpty()) throw IllegalArgumentException("Missing input files for -i")
 
 	val baseAddr = MemoryMapRanges.userLandRange.first // 0x3000
-	val linked = linkUserSources(flags.positionalArgs, baseAddr.toUShort())
+	val linked = linkUserSources(flags.positionalArgs, flags.libraryPaths, baseAddr.toUShort())
 
 	if (flags.outPath != null || flags.isDebug) {
-		val binPath = if (flags.isDebug || flags.isDebugF) "debug/${flags.resolvedOutPath}.bin" else "${flags.resolvedOutPath}.bin"
+		val binPath =
+			if (flags.isDebug || flags.isDebugF) "debug/${flags.resolvedOutPath}.bin" else "${flags.resolvedOutPath}.bin"
 		File(binPath).apply { parentFile?.mkdirs() }
 			.writeText("@$baseAddr\n" + linked.words.joinToString("\n"))
 	}
@@ -40,7 +41,16 @@ suspend fun handleCompileAndRun(args: List<String>) {
 	val debugger = Debugger(cpu, memory, linked.symbolMap)
 	val profiler = if (flags.isProfile) ExecutionProfiler(cpu, linked.symbolMap) else null
 
-	runCpuSafely(cpu, memory, debugger, flags.isDebug, flags.shouldDump, baseAddr.toUShort(), linked.words.size, profiler) {
+	runCpuSafely(
+		cpu,
+		memory,
+		debugger,
+		flags.isDebug,
+		flags.shouldDump,
+		baseAddr.toUShort(),
+		linked.words.size,
+		profiler
+	) {
 		if (flags.isDebug || flags.isDebugF) {
 			generateDebugFiles(flags.baseName, baseAddr.toUShort(), linked.words, null, cpu, memory, debugger)
 		}
@@ -72,7 +82,16 @@ suspend fun handleRun(args: List<String>) {
 	val debugger = Debugger(cpu, memory, symbols)
 	val profiler = if (flags.isProfile) ExecutionProfiler(cpu, symbols) else null
 
-	runCpuSafely(cpu, memory, debugger, flags.isDebug, flags.shouldDump, binary.baseAddress, binary.words.size, profiler) {
+	runCpuSafely(
+		cpu,
+		memory,
+		debugger,
+		flags.isDebug,
+		flags.shouldDump,
+		binary.baseAddress,
+		binary.words.size,
+		profiler
+	) {
 		if (flags.isDebug || flags.isDebugF) {
 			generateDebugFiles(baseName, binary.baseAddress, binary.words, null, cpu, memory, debugger)
 		}
@@ -80,10 +99,10 @@ suspend fun handleRun(args: List<String>) {
 }
 
 suspend fun handleRunOs(args: List<String>) {
-	var flags = CliFlags.parse(args)
+	val flags = CliFlags.parse(args)
 	if (flags.positionalArgs.size < 2) {
 		throw IllegalArgumentException(
-			"Missing kernel or main file.\nUsage: lx -os <kernel.lx|bin> <main.lx|bin> [user_libs...] [options]"
+			"Missing kernel or main file.\nUsage: lx -os <kernel.lx|bin> <main.lx|bin> [-l <lib>] [options]"
 		)
 	}
 
@@ -93,13 +112,13 @@ suspend fun handleRunOs(args: List<String>) {
 	val kernel = if (kernelFile.name.endsWith(".bin")) {
 		LinkedProgram(readBinaryImage(kernelFile).words, emptyMap())
 	} else {
-		assembleAndLinkKernel(kernelFile)
+		assembleAndLinkKernel(kernelFile, flags.libraryPaths)
 	}
 
 	val user = if (userArgs.size == 1 && userArgs[0].endsWith(".bin")) {
 		LinkedProgram(readBinaryImage(getFileOrThrow(userArgs[0])).words, emptyMap())
 	} else {
-		linkUserSources(userArgs, baseAddress = 0u)
+		linkUserSources(userArgs, flags.libraryPaths, baseAddress = 0u)
 	}
 
 	val memory = MemoryBus(PhysicalMemory(65536))

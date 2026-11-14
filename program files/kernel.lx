@@ -54,6 +54,13 @@ k_syscall:
 	jalr r0 r0 #15
 
 k_irq_timer:
+	movi r1 [string_s]
+	call str_len
+	movi r2 [strInt]
+	lw r1 [r2 + 0]
+	movi r1 [strInts]
+	call printf
+
 	sw r1 [r0 + #62]
 	sw r2 [r0 + #61]
 
@@ -89,3 +96,7 @@ k_segv_handler:
 	sw r2 [r7 + #0]
 
 	halt
+
+strInts: .fill "It is %d long"
+strInt: .space 1
+string_s: .fill "Hello World"

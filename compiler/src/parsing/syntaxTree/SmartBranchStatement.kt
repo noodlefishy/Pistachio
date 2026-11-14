@@ -36,7 +36,7 @@ class SmartBranchStatement(
     fun getScopedTargetName(): String {
         return when (target) {
             is SymArg -> resolveScopedName(target.name)
-            is ImmArg -> ""
+            else -> ""
         }
     }
 

@@ -94,9 +94,10 @@ class Linker(vararg objectFiles: ObjectFile, baseAddressUnsedRightNow: UShort = 
         for ((file, obj) in groupedByFile) {
             val fileBaseAddress = fileBaseAddresses[file]
                 ?: throw IllegalStateException("File layout not assigned for ${file.name} in $fileBaseAddresses")
-            for ((offset1, name, type) in obj.relocationTable) { // O(n^2) type shit
-                val targetAbsoluteAddress = labelAddresses[name]
+            for ((offset1, name, type, addend) in obj.relocationTable) {
+                val baseTarget = labelAddresses[name]
                     ?: throw LinkerException(file.absolutePath, name, "Unresolved External Symbol")
+                val targetAbsoluteAddress = (baseTarget.toInt() + addend.toInt()).toUShort()
                 val instructionAbsoluteAddress = fileBaseAddress + offset1
                 val indexInBuffer = instructionAbsoluteAddress - startAddress
                 val instruction = buffer[indexInBuffer.toInt()]
@@ -126,7 +127,6 @@ class Linker(vararg objectFiles: ObjectFile, baseAddressUnsedRightNow: UShort = 
                     }
                 }
                 buffer[indexInBuffer.toInt()] = patchedInstruction
-
             }
         }
     }

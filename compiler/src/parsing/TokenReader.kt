@@ -1,18 +1,9 @@
 package io.cuttlefish.parsing
 
 import io.cuttlefish.RegisterType
-import io.cuttlefish.parsing.syntaxTree.Argument
-import io.cuttlefish.parsing.syntaxTree.ImmArg
-import io.cuttlefish.parsing.syntaxTree.SymArg
-
+import io.cuttlefish.parsing.syntaxTree.*
 
 class TokenReader(val tokens: List<Token>, var index: Int = 0) {
-
-    fun nextArray(): ArrayLiteralToken {
-        val t = tokens.getOrNull(index++)
-        if (t is ArrayLiteralToken) return t
-        throw SyntaxException("Expected Array Literal { ... }")
-    }
 
     fun hasNext(): Boolean = index < tokens.size
 
@@ -25,15 +16,51 @@ class TokenReader(val tokens: List<Token>, var index: Int = 0) {
     }
 
     fun nextArg(): Argument {
-        val t = tokens.getOrNull(index++)
-        if (t is ImmediateToken) return ImmArg(t.value)
-        if (t is SymbolReferenceToken) return SymArg(t.symbolName, t.line, t.column)
-        throw SyntaxException("Expected Number or Label")
+        return when (val t = tokens.getOrNull(index++)) {
+            is ImmediateToken -> ImmArg(t.value)
+            is ConstantRefToken -> ConstArg(t.constName, t.line, t.column)
+            is ExpressionToken -> ExprArg(ExpressionEvaluator.parse(t.rawExpression, t.line, t.column), t.rawExpression, t.line, t.column)
+            is SymbolReferenceToken -> SymArg(t.symbolName, t.line, t.column)
+            else -> throw SyntaxException("Expected Number, Constant, Expression, or Label")
+        }
     }
 
     fun nextString(): String {
         val t = tokens.getOrNull(index++)
         if (t is StringLiteralToken) return t.text
         throw SyntaxException("Expected String Literal")
+    }
+
+    fun nextBraceArgs(): List<Argument> {
+        val open = tokens.getOrNull(index++)
+        if (open !is BraceToken || !open.isOpen) throw SyntaxException("Expected '{'")
+
+        val items = mutableListOf<Argument>()
+        while (hasNext()) {
+            val next = peek()
+            if (next is BraceToken && !next.isOpen) {
+                index++
+                return items
+            }
+            items.add(nextArg())
+        }
+        throw SyntaxException("Unclosed '{' in array literal")
+    }
+
+    fun nextRegisterList(): List<RegisterType> {
+        val open = tokens.getOrNull(index++)
+        if (open !is BraceToken || !open.isOpen) throw SyntaxException("Expected '{' before register list")
+
+        val regs = mutableListOf<RegisterType>()
+        while (hasNext()) {
+            val next = peek()
+            if (next is BraceToken && !next.isOpen) {
+                index++
+                if (regs.isEmpty()) throw SyntaxException("Register list '{ }' cannot be empty")
+                return regs
+            }
+            regs.add(nextReg())
+        }
+        throw SyntaxException("Unclosed '{' in register list")
     }
 }

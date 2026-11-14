@@ -15,6 +15,18 @@ data class ImmediateToken(
     val value: Short, override val lexeme: String, override val line: Int, override val column: Int
 ) : Token
 
+data class ConstantRefToken(
+    val constName: String, override val lexeme: String, override val line: Int, override val column: Int
+) : Token
+
+data class ExpressionToken(
+    val rawExpression: String, override val lexeme: String, override val line: Int, override val column: Int
+) : Token
+
+data class BraceToken(
+    val isOpen: Boolean, override val lexeme: String, override val line: Int, override val column: Int
+) : Token
+
 data class LabelDefToken(
     val labelName: String, override val lexeme: String, override val line: Int, override val column: Int,
 ) : Token

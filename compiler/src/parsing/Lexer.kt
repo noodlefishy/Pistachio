@@ -1,13 +1,16 @@
 package io.cuttlefish.parsing
 
-class Lexer(private val source: String) {
+class Lexer(
+    private val source: String,
+    private val constants: Map<String, Short> = emptyMap()
+) {
     private var index = 0
     private var line = 1
     private var column = 1
 
     fun tokenise(): List<Token> {
         val tokens = mutableListOf<Token>()
-        val rules = SyntaxRegistry().rules.toList()
+        val rules = SyntaxRegistry(constants).rules.toList()
 
         while (index < source.length) {
             var matched = false
@@ -19,29 +22,19 @@ class Lexer(private val source: String) {
                     advance(result.charactersConsumed)
                     if (result.token !is SkipToken) {
                         tokens.add(result.token)
-
-                        break
                     }
+                    break
                 }
             }
             if (!matched) {
                 val errorCharacter = source[index]
-                throw LexerException(
-                    line,
-                    column,
-                    "Unexpected character '$errorCharacter'"
-                )
+                throw LexerException(line, column, "Unexpected character '$errorCharacter'")
             }
         }
         return tokens
     }
 
     private fun advance(count: Int) {
-        repeat(count) { // Maybe
-            // Haha TODO
-        }
-
-
         for (i in 0 until count) {
             if (index >= source.length) break
             val char = source[index]

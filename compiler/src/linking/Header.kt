@@ -4,15 +4,15 @@ import kotlinx.serialization.*
 
 @Serializable
 data class Header(
-    val fileName: String,
-    val sectionSize: UShort,
-    val symbolCount: UShort,
-    val relocationCount: UShort,
+	val fileName: String,
+	val sectionSize: UShort,
+	val symbolCount: UShort,
+	val relocationCount: UShort,
 )
 
 @Serializable
 data class SymbolTable(
-    val name: String, val type: SymbolType, val offset: UShort
+	val name: String, val type: SymbolType, val offset: UShort
 )
 
 /**
@@ -20,19 +20,19 @@ data class SymbolTable(
  */
 @Serializable
 data class ObjectFile(
-    val header: Header,
-    val payload: List<UShort>,
-    val symbolTables: List<SymbolTable>,
-    val relocationTable: List<RelocationTable>
+	val header: Header,
+	val payload: List<UShort>,
+	val symbolTables: List<SymbolTable>,
+	val relocationTable: List<RelocationTable>
 )
 
 @Serializable
 data class RelocationTable(
-    val offset: UShort,
-    val name: String,
-    val type: RelocationType,
+	val offset: UShort,
+	val name: String,
+	val type: RelocationType,
+	val addend: Short = 0
 )
-
 
 @Serializable
 enum class SymbolType { Export, Import }

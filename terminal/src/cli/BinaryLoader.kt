@@ -1,6 +1,7 @@
 package io.cuttlefish.cli
 
 import io.cuttlefish.linking.*
+import io.cuttlefish.parsing.ConstantScanner
 import java.io.File
 
 data class BinaryImage(
@@ -29,7 +30,8 @@ fun linkUserSources(
 	baseAddress: UShort = 0u
 ): LinkedProgram {
 	val expandedPaths = expandPaths(inputPaths + libraryPaths)
-	val objects = expandedPaths.map { path -> ObjectExcreter(getFileOrThrow(path)).generate() }
+	val sharedConstants = ConstantScanner.preScanFiles(expandedPaths)
+	val objects = expandedPaths.map { path -> ObjectExcreter(getFileOrThrow(path), sharedConstants).generate() }
 	val linker = Linker(*objects.toTypedArray(), baseAddressUnsedRightNow = baseAddress)
 	val symbolMap = linker.passOne()
 	val machineCode = linker.passTwo(symbolMap).toList()
@@ -44,21 +46,21 @@ fun assembleAndLinkKernel(
 	val libFiles = if (libraryPaths.isEmpty()) emptyList() else expandPaths(libraryPaths)
 	val allFiles = (kernelFiles + libFiles).distinctBy { File(it).canonicalPath }
 
-	val objects = allFiles.map { ObjectExcreter(getFileOrThrow(it)).generate() }
+	val sharedConstants = ConstantScanner.preScanFiles(allFiles)
+	val objects = allFiles.map { ObjectExcreter(getFileOrThrow(it), sharedConstants).generate() }
 
-	// Pin the first kernel file at 0x0000 (Vector Space), append others sequentially
 	var currentOffset = 0
 	val baseOffsets = mutableMapOf<ObjectFile, Int>()
 	val globalSymbols = mutableMapOf<String, UShort>()
 
 	for (obj in objects) {
 		baseOffsets[obj] = currentOffset
-		for (sym in obj.symbolTables) {
-			if (sym.type == SymbolType.Export) {
-				if (sym.name in globalSymbols) {
-					throw IllegalStateException("Duplicate symbol in kernel link: '${sym.name}'")
+		for ((name, type, offset) in obj.symbolTables) {
+			if (type == SymbolType.Export) {
+				if (name in globalSymbols) {
+					throw IllegalStateException("Duplicate symbol in kernel link: '$name'")
 				}
-				globalSymbols[sym.name] = (currentOffset + sym.offset.toInt()).toUShort()
+				globalSymbols[name] = (currentOffset + offset.toInt()).toUShort()
 			}
 		}
 		currentOffset += obj.payload.size
@@ -68,9 +70,10 @@ fun assembleAndLinkKernel(
 
 	for (obj in objects) {
 		val objBase = baseOffsets[obj]!!
-		for ((relOffset, name, type) in obj.relocationTable) {
-			val targetAddr = globalSymbols[name]
+		for ((relOffset, name, type, addend) in obj.relocationTable) {
+			val baseTarget = globalSymbols[name]
 				?: throw LinkerException(obj.header.fileName, name, "Unresolved symbol in kernel")
+			val targetAddr = (baseTarget.toInt() + addend.toInt()).toUShort()
 			val instrIdx = objBase + relOffset.toInt()
 			val currentWord = words[instrIdx]
 

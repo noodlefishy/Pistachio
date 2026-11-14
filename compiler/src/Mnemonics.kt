@@ -4,5 +4,5 @@ enum class Mnemonics {
     Add, Addi, Nand, Lui, Lw, Sw, Beq, Jalr,
 
     // Pseudos
-    Movi, Lli, Push, Pop, Call, Ret, Syscall, Halt, Nop, Sub, Subi, Clr, Not, And, Or, Bne, Mov, Blt, Bgt, B
+    Movi, Lli, Push, Pop, Pushm, Popm, Call, Ret, Syscall, Halt, Nop, Sub, Subi, Clr, Not, And, Or, Bne, Mov, Blt, Bgt, B
 }

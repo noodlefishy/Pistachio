@@ -5,17 +5,20 @@ import io.cuttlefish.backend.*
 import io.cuttlefish.parsing.Parser
 import java.io.*
 
-class ObjectExcreter(val file: File) {
+class ObjectExcreter(
+    val file: File,
+    private val sharedConstants: Map<String, Short> = emptyMap()
+) {
     fun generate(): ObjectFile {
-        val parser = Parser(file, 0)
+        val parser = Parser(file, 0, sharedConstants)
         val instructions: List<Instruction> = parser.decode()
         val machineCode: List<UShort> = Backend.encode(instructions)
         val symbols: MutableList<SymbolTable> = mutableListOf()
 
         for ((name: String, address: Short) in parser.symbolTable) {
-            // a naming convention to only import if it is not _ or . :3, very smart, old C did this!
-            if (!name.startsWith(".") && !name.startsWith("_")) { symbols += SymbolTable(name = name, type = SymbolType.Export, offset = address.toUShort()) }
-//            symbols += SymbolTable(name = name, type = SymbolType.Export, offset = address.toUShort())
+            if (!name.startsWith(".") && !name.startsWith("_")) {
+                symbols += SymbolTable(name = name, type = SymbolType.Export, offset = address.toUShort())
+            }
         }
 
         parser.imports.forEach { importName: String ->
@@ -24,14 +27,14 @@ class ObjectExcreter(val file: File) {
 
         val header = Header(
             fileName = file.absolutePath,
-            sectionSize = (machineCode.size + 1).toUShort() ,
+            sectionSize = (machineCode.size + 1).toUShort(),
             symbolCount = symbols.size.toUShort(),
             relocationCount = parser.relocations.size.toUShort(),
         )
 
         return ObjectFile(
             header = header,
-            payload = machineCode + 0u, // Add a nop for security. there was a very bad stack collision bug
+            payload = machineCode + 0u,
             symbolTables = symbols,
             relocationTable = parser.relocations
         )

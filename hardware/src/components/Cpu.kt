@@ -26,7 +26,7 @@ class Cpu(val mmu: MemoryBus) {
         if (isHalted) return
 
         val pic = mmu.attachedDevices.filterIsInstance<ProgrammableInterruptController>().firstOrNull()
-        mmu.attachedDevices.filterIsInstance<ProgrammableIntervalTimer>().first().tick()
+        mmu.attachedDevices.filterIsInstance<ProgrammableIntervalTimer>().firstOrNull()?.tick()
 
         if (pic != null && (!isKernelMode || (flags.toInt() and 1) != 0)) {
             val dispatched = pic.dispatch(this)

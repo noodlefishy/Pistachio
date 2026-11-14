@@ -7,6 +7,7 @@ v_timer: 	.fill k_irq_timer // 8
 .space 55 	// space
 
 k_boot:
+	movi r6 [kStack]
 	movi r2 [0xff20] // pic mask
 	movi r1 0x00ff
 	sw r1 [r2 0]
@@ -54,15 +55,23 @@ k_syscall:
 	jalr r0 r0 #15
 
 k_irq_timer:
+    sw r1 [r0 + #62]
+    sw r2 [r0 + #61]
+    sw r3 [r0 + #60]
+    sw r4 [r0 + #59]
+    sw r5 [r0 + #58]
+    sw r6 [r0 + #57]
+    sw r7 [r0 + #56]
+
 	movi r1 [string_s]
 	call str_len
 	movi r2 [strInt]
-	lw r1 [r2 + 0]
+	sw r1 [r2 + 0]
 	movi r1 [strInts]
 	call printf
 
-	sw r1 [r0 + #62]
-	sw r2 [r0 + #61]
+
+
 
 	// Acknowledge IRQ 0. If we dont it loops forever
 	movi r1 0xFF22
@@ -74,6 +83,11 @@ k_irq_timer:
 
 	lw r1 [r0 + #62]
 	lw r2 [r0 + #61]
+	lw r3 [r0 + #60]
+	lw r4 [r0 + #59]
+	lw r5 [r0 + #58]
+	lw r6 [r0 + #57]
+	lw r7 [r0 + #56]
 	jalr r0 r0 #15
 
 k_panic:
@@ -100,3 +114,4 @@ k_segv_handler:
 strInts: .fill "It is %d long"
 strInt: .space 1
 string_s: .fill "Hello World"
+kStack: .space 32

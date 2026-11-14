@@ -19,8 +19,7 @@ suspend fun handleCompileAndRun(args: List<String>) {
 	val linked = linkUserSources(flags.positionalArgs, flags.libraryPaths, baseAddr.toUShort())
 
 	if (flags.outPath != null || flags.isDebug) {
-		val binPath =
-			if (flags.isDebug || flags.isDebugF) "debug/${flags.resolvedOutPath}.bin" else "${flags.resolvedOutPath}.bin"
+		val binPath = if (flags.isDebug || flags.isDebugF) "debug/${flags.resolvedOutPath}.bin" else "${flags.resolvedOutPath}.bin"
 		File(binPath).apply { parentFile?.mkdirs() }
 			.writeText("@$baseAddr\n" + linked.words.joinToString("\n"))
 	}
@@ -41,16 +40,7 @@ suspend fun handleCompileAndRun(args: List<String>) {
 	val debugger = Debugger(cpu, memory, linked.symbolMap)
 	val profiler = if (flags.isProfile) ExecutionProfiler(cpu, linked.symbolMap) else null
 
-	runCpuSafely(
-		cpu,
-		memory,
-		debugger,
-		flags.isDebug,
-		flags.shouldDump,
-		baseAddr.toUShort(),
-		linked.words.size,
-		profiler
-	) {
+	runCpuSafely(cpu, memory, debugger, flags.isDebug, flags.shouldDump, baseAddr.toUShort(), linked.words.size, profiler) {
 		if (flags.isDebug || flags.isDebugF) {
 			generateDebugFiles(flags.baseName, baseAddr.toUShort(), linked.words, null, cpu, memory, debugger)
 		}
@@ -82,16 +72,7 @@ suspend fun handleRun(args: List<String>) {
 	val debugger = Debugger(cpu, memory, symbols)
 	val profiler = if (flags.isProfile) ExecutionProfiler(cpu, symbols) else null
 
-	runCpuSafely(
-		cpu,
-		memory,
-		debugger,
-		flags.isDebug,
-		flags.shouldDump,
-		binary.baseAddress,
-		binary.words.size,
-		profiler
-	) {
+	runCpuSafely(cpu, memory, debugger, flags.isDebug, flags.shouldDump, binary.baseAddress, binary.words.size, profiler) {
 		if (flags.isDebug || flags.isDebugF) {
 			generateDebugFiles(baseName, binary.baseAddress, binary.words, null, cpu, memory, debugger)
 		}
@@ -100,25 +81,53 @@ suspend fun handleRun(args: List<String>) {
 
 suspend fun handleRunOs(args: List<String>) {
 	val flags = CliFlags.parse(args)
-	if (flags.positionalArgs.size < 2) {
-		throw IllegalArgumentException(
-			"Missing kernel or main file.\nUsage: lx -os <kernel.lx|bin> <main.lx|bin> [-l <lib>] [options]"
-		)
+
+	// Resolve kernel sources and userland sources flexibly
+	val (kernelSources, userSources) = when {
+		// 1. Explicit -k flags were passed
+		flags.kernelPaths.isNotEmpty() -> {
+			if (flags.positionalArgs.isEmpty()) {
+				throw IllegalArgumentException("Missing userland program after kernel flags.")
+			}
+			flags.kernelPaths to flags.positionalArgs
+		}
+		// 2. '--' delimiter separating kernel files and user files
+		flags.positionalArgs.contains("--") -> {
+			val delimiterIdx = flags.positionalArgs.indexOf("--")
+			val kList = flags.positionalArgs.subList(0, delimiterIdx)
+			val uList = flags.positionalArgs.subList(delimiterIdx + 1, flags.positionalArgs.size)
+			if (kList.isEmpty() || uList.isEmpty()) {
+				throw IllegalArgumentException("Invalid '--' usage: both kernel and userland files must be specified.")
+			}
+			kList to uList
+		}
+		// 3. Positional fallback: positionalArgs[0] is kernel (file or folder), rest are userland
+		flags.positionalArgs.size >= 2 -> {
+			listOf(flags.positionalArgs[0]) to flags.positionalArgs.drop(1)
+		}
+		else -> {
+			throw IllegalArgumentException(
+				"""
+                Missing kernel or userland files for -os.
+                Usage:
+                  lx -os -k <kernel_files/dir> <main.lx> [-l <lib>]
+                  lx -os <kernel_files...> -- <main.lx...> [-l <lib>]
+                  lx -os <kernel_file_or_dir> <main.lx> [-l <lib>]
+                """.trimIndent()
+			)
+		}
 	}
 
-	val kernelFile = getFileOrThrow(flags.positionalArgs[0])
-	val userArgs = flags.positionalArgs.drop(1)
-
-	val kernel = if (kernelFile.name.endsWith(".bin")) {
-		LinkedProgram(readBinaryImage(kernelFile).words, emptyMap())
+	val kernel = if (kernelSources.size == 1 && kernelSources[0].endsWith(".bin")) {
+		LinkedProgram(readBinaryImage(getFileOrThrow(kernelSources[0])).words, emptyMap())
 	} else {
-		assembleAndLinkKernel(kernelFile, flags.libraryPaths)
+		assembleAndLinkKernel(kernelSources, flags.libraryPaths)
 	}
 
-	val user = if (userArgs.size == 1 && userArgs[0].endsWith(".bin")) {
-		LinkedProgram(readBinaryImage(getFileOrThrow(userArgs[0])).words, emptyMap())
+	val user = if (userSources.size == 1 && userSources[0].endsWith(".bin")) {
+		LinkedProgram(readBinaryImage(getFileOrThrow(userSources[0])).words, emptyMap())
 	} else {
-		linkUserSources(userArgs, flags.libraryPaths, baseAddress = 0u)
+		linkUserSources(userSources, flags.libraryPaths, baseAddress = 0u)
 	}
 
 	val memory = MemoryBus(PhysicalMemory(65536))

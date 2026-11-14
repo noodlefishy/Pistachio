@@ -4,11 +4,13 @@ import io.cuttlefish.linking.*
 import java.io.File
 
 data class BinaryImage(
-	val baseAddress: UShort, val words: List<UShort>
+	val baseAddress: UShort,
+	val words: List<UShort>
 )
 
 data class LinkedProgram(
-	val words: List<UShort>, val symbolMap: Map<String, UShort>
+	val words: List<UShort>,
+	val symbolMap: Map<String, UShort>
 )
 
 fun readBinaryImage(file: File): BinaryImage {
@@ -22,7 +24,9 @@ fun readBinaryImage(file: File): BinaryImage {
 }
 
 fun linkUserSources(
-	inputPaths: List<String>, libraryPaths: List<String> = emptyList(), baseAddress: UShort = 0u
+	inputPaths: List<String>,
+	libraryPaths: List<String> = emptyList(),
+	baseAddress: UShort = 0u
 ): LinkedProgram {
 	val expandedPaths = expandPaths(inputPaths + libraryPaths)
 	val objects = expandedPaths.map { path -> ObjectExcreter(getFileOrThrow(path)).generate() }
@@ -33,16 +37,16 @@ fun linkUserSources(
 }
 
 fun assembleAndLinkKernel(
-	kernelFile: File, libraryPaths: List<String> = emptyList()
+	kernelSources: List<String>,
+	libraryPaths: List<String> = emptyList()
 ): LinkedProgram {
+	val kernelFiles = expandKernelPaths(kernelSources)
 	val libFiles = if (libraryPaths.isEmpty()) emptyList() else expandPaths(libraryPaths)
-	val allFiles = listOf(kernelFile.absolutePath) + libFiles.filter {
-		File(it).canonicalPath != kernelFile.canonicalPath
-	}
+	val allFiles = (kernelFiles + libFiles).distinctBy { File(it).canonicalPath }
 
 	val objects = allFiles.map { ObjectExcreter(getFileOrThrow(it)).generate() }
 
-	// Pin kernel.lx at 0x0000 (no 3-word main bootstrap), then append libraries sequentially
+	// Pin the first kernel file at 0x0000 (Vector Space), append others sequentially
 	var currentOffset = 0
 	val baseOffsets = mutableMapOf<ObjectFile, Int>()
 	val globalSymbols = mutableMapOf<String, UShort>()
@@ -65,8 +69,8 @@ fun assembleAndLinkKernel(
 	for (obj in objects) {
 		val objBase = baseOffsets[obj]!!
 		for ((relOffset, name, type) in obj.relocationTable) {
-			val targetAddr =
-				globalSymbols[name] ?: throw LinkerException(obj.header.fileName, name, "Unresolved symbol in kernel")
+			val targetAddr = globalSymbols[name]
+				?: throw LinkerException(obj.header.fileName, name, "Unresolved symbol in kernel")
 			val instrIdx = objBase + relOffset.toInt()
 			val currentWord = words[instrIdx]
 
@@ -76,12 +80,10 @@ fun assembleAndLinkKernel(
 					val top10 = ((targetAddr.toInt() ushr 6) and 0x3FF).toUShort()
 					currentWord or top10
 				}
-
 				RelocationType.ABS_LLI -> {
 					val bottom6 = (targetAddr.toInt() and 0x3F).toUShort()
 					currentWord or bottom6
 				}
-
 				RelocationType.REL_7 -> {
 					val offsetVal = targetAddr.toInt() - (instrIdx + 1)
 					if (offsetVal !in -64..63) {

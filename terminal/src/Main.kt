@@ -9,9 +9,8 @@ import java.io.File
 import kotlin.system.exitProcess
 
 fun printUsage() {
-	fun printUsage() {
-		println(
-			"""
+	println(
+		"""
         Usage: lx <command> [options]
         
         Commands:
@@ -19,12 +18,13 @@ fun printUsage() {
           -b     <f1.lx> [f2.lx] [-o <out>]    Compile & link multiple source files into a binary.
           -i     <f1.lx> [f2.lx] [...]         Compile, link, and immediately run source files.
           -r     <file.bin>                    Run a pre-compiled machine code file.
-          -os    <kernel.lx> <main.lx>         Compile and run an OS kernel with a userland program.
+          -os    <kernel...> [--] <main...>    Compile and run an OS kernel with a userland program.
           -t     <file.lx>                     Tokenize and parse a file (prints instructions).
           -d     <file.bin>                    Parses and decodes a file.bin (prints instructions).
           -x     <file.bin> [length]           Produces a static hex dump of compiled binary. 
           
         Options:
+          -k <path>                            Kernel source file or directory (repeatable for -os).
           -l <path>                            Link a library file or directory (repeatable).
           -o <file>                            Specify output file path.
           -h, --help                           Show this help menu.
@@ -35,13 +35,11 @@ fun printUsage() {
           --profile                            Prints execution profiler report on completion.
           
         Examples:
-          lx -i main.lx -l "program files/lib" -o program.bin --debug
-          lx -b main.lx math.lx -l "program files/lib" -o program.bin
-          lx -os kernel.lx main.lx -l "program files/lib" -l "program files/assets" --debug
+          lx -os -k "kernel/boot.lx" -k "kernel/sched.lx" main.lx -l "program files/lib"
+          lx -os kernel/boot.lx kernel/sched.lx -- main.lx -l "program files/lib"
+          lx -os "program files/kernel/" main.lx -l "program files/lib" --debug
         """.trimIndent()
-		)
-	}
-
+	)
 }
 
 suspend fun main(args: Array<String>) {

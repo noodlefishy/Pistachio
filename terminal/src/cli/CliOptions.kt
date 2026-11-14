@@ -13,6 +13,7 @@ data class CliFlags(
 	val isDebugF: Boolean,
 	val isProfile: Boolean,
 	val outPath: String?,
+	val kernelPaths: List<String>,
 	val libraryPaths: List<String>,
 	val positionalArgs: List<String>
 ) {
@@ -26,6 +27,7 @@ data class CliFlags(
 			var isDebugF = false
 			var isProfile = false
 			var outPath: String? = null
+			val kernelPaths = mutableListOf<String>()
 			val libraryPaths = mutableListOf<String>()
 			val positional = mutableListOf<String>()
 
@@ -40,18 +42,20 @@ data class CliFlags(
 						if (i + 1 >= args.size) throw IllegalArgumentException("Missing output path after -o")
 						outPath = args[++i]
 					}
-
+					"-k" -> {
+						if (i + 1 >= args.size) throw IllegalArgumentException("Missing kernel path after -k")
+						kernelPaths.add(args[++i])
+					}
 					"-l" -> {
 						if (i + 1 >= args.size) throw IllegalArgumentException("Missing library path after -l")
 						libraryPaths.add(args[++i])
 					}
-
 					else -> positional.add(arg)
 				}
 				i++
 			}
 
-			return CliFlags(shouldDump, isDebug, isDebugF, isProfile, outPath, libraryPaths, positional)
+			return CliFlags(shouldDump, isDebug, isDebugF, isProfile, outPath, kernelPaths, libraryPaths, positional)
 		}
 	}
 }
@@ -67,14 +71,37 @@ fun expandPaths(inputPaths: List<String>): List<String> {
 	for (path in inputPaths) {
 		val file = getFileOrThrow(path)
 		if (file.isDirectory) {
-			file.listFiles()?.filter { it.isFile }?.forEach { child ->
-				expanded.add(child.absolutePath)
-			}
+			file.listFiles()?.filter { it.isFile && (it.name.endsWith(".lx") || it.name.endsWith(".kar")) }
+				?.sortedBy { it.name }
+				?.forEach { child -> expanded.add(child.absolutePath) }
 		} else {
 			expanded.add(file.absolutePath)
 		}
 	}
-	if (expanded.isEmpty()) throw IllegalArgumentException("No input files resolved")
+	if (expanded.isEmpty()) throw IllegalArgumentException("No input files resolved from $inputPaths")
+	return expanded.distinctBy { File(it).canonicalPath }
+}
+
+fun expandKernelPaths(inputPaths: List<String>): List<String> {
+	val expanded = mutableListOf<String>()
+	val entryPointNames = listOf("boot.lx", "kernel.lx", "v_boot.lx", "vectors.lx", "vtable.lx", "v_table.lx", "main.lx")
+
+	for (path in inputPaths) {
+		val file = getFileOrThrow(path)
+		if (file.isDirectory) {
+			val files = file.listFiles()?.filter { it.isFile && (it.name.endsWith(".lx") || it.name.endsWith(".kar")) } ?: emptyList()
+
+			// Prioritize the vector table file so it is placed at physical 0x0000
+			val entryFile = files.firstOrNull { it.name.lowercase() in entryPointNames }
+			val otherFiles = files.filter { it != entryFile }.sortedBy { it.name }
+
+			if (entryFile != null) expanded.add(entryFile.absolutePath)
+			otherFiles.forEach { expanded.add(it.absolutePath) }
+		} else {
+			expanded.add(file.absolutePath)
+		}
+	}
+	if (expanded.isEmpty()) throw IllegalArgumentException("No kernel files resolved from $inputPaths")
 	return expanded.distinctBy { File(it).canonicalPath }
 }
 

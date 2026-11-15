@@ -1,6 +1,6 @@
 // =============================================================================
 // Example 14: Conway's Game of Life with Dynamic Rule-Strings (62x62 Inner Grid)
-// Run with: ./lx -i "examples/14. Conways game of life.lx" "program files/lib"
+// Run with: ./lx -i "examples/14. Conways game of life.lx" "ink/lib"
 // =============================================================================
 
 main:

@@ -3,7 +3,7 @@
 //// Controls: WASD/Arrows (Move), E (Draw/Erase), Space/P (Pause), N (Step),
 ////           R (Reseed), C (Clear), Q (Toggle Age Mode),
 ////           H (Toggle Hologram), Y (Cycle Stamp), X (Rotate 90 deg), T (Stamp)
-//// Run with: ./lx -i "examples/15. Interactive Game of Life.lx" "program files/lib" "program files/assets"
+//// Run with: ./lx -i "examples/15. Interactive Game of Life.lx" "ink/lib" "ink/assets"
 //// =============================================================================
 //
 //main:

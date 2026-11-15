@@ -5,7 +5,7 @@
 //   over UDP on localhost (127.0.0.1) using the net.lx library.
 // Dependencies:
 //   - lib/io.lx, lib/fmt.lx, lib/maths.lx, lib/net.lx
-// Run with: ./lx -i "examples/16. A Peer to Peer Connection.lx" "program files/lib"
+// Run with: ./lx -i "examples/16. A Peer to Peer Connection.lx" "ink/lib"
 // =============================================================================
 
 main:

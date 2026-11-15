@@ -43,7 +43,7 @@ assembly language (**Ink Assembly**), a multi-file two-pass **Linker**, an inter
 ├── hardware/         # CPU loop, ALU, Memory Bus, and MMIO Peripherals
 ├── terminal/         # lx CLI entrypoint, Smart Disassembler, and Debugger REPL
 ├── web/              # WebAssembly (Wasm-JS) browser-based visual debugger
-├── program files/    # Ink Assembly standard libraries (alloc, fmt, gfx, io, maths, mem, string)
+├── ink/              # Ink Assembly standard libraries (alloc, fmt, gfx, io, maths, mem, string)
 ├── examples/         # Demos (Conway's Life, P2P Sockets, Recursion, Exploit POCs)
 ├── tools/            # Browser-based Sprite Editor and 3x5 Font Generator
 └── lx                # All-in-one root CLI driver launcher
@@ -71,13 +71,13 @@ git clone --depth 1 https://github.com/noodlefishy/Pistachio && cd Pistachio
 
 
 # Compile, link, and execute with standard libraries
-./lx -i "examples/2. Abstracted hello world.lx" "program files/lib/io.lx"
+./lx -i "examples/2. Abstracted hello world.lx" "ink/lib/io.lx"
 
 # Launch Conway's Game of Life with full graphical UI
-./lx -i "examples/14. Conways game of life.lx" "program files/lib"
+./lx -i "examples/14. Conways game of life.lx" "ink/lib"
 
 # Launch the interactive GDB-style debugger
-./lx -i "examples/8. Dynamically Linked List.lx" "program files/lib" --debug
+./lx -i "examples/8. Dynamically Linked List.lx" "ink/lib" --debug
 ```
 
 ---

@@ -35,9 +35,9 @@ fun printUsage() {
           --profile                            Prints execution profiler report on completion.
           
         Examples:
-          lx -os -k "kernel/boot.lx" -k "kernel/sched.lx" main.lx -l "program files/lib"
-          lx -os kernel/boot.lx kernel/sched.lx -- main.lx -l "program files/lib"
-          lx -os "program files/kernel/" main.lx -l "program files/lib" --debug
+          lx -os -k "kernel/boot.lx" -k "kernel/sched.lx" main.lx -l "ink/lib"
+          lx -os kernel/boot.lx kernel/sched.lx -- main.lx -l "ink/lib"
+          lx -os "ink/kernel/" main.lx -l "ink/lib" --debug
         """.trimIndent()
 	)
 }

@@ -1,0 +1,39 @@
+k_syscall:
+	sw r1 [r0 + #62]
+	sw r2 [r0 + #61]
+
+	// Print 'h', 'i', '\n' to console (0xFF00)
+	movi r1 0xFF00
+	movi r2 #104                  // 'h'
+	sw   r2 [r1 + #0]
+	movi r2 #105                  // 'i'
+	sw   r2 [r1 + #0]
+	movi r2 #10                   // '\n'
+	sw   r2 [r1 + #0]
+
+	lw r1 [r0 + #62]
+	lw r2 [r0 + #61]
+	jalr r0 r0 #15
+
+
+
+k_panic:
+	halt
+
+k_segv_handler:
+	movi r7 0xFF00
+
+	movi r2 'S' // 'S'
+	sw r2 [r7 + #0]
+	movi r2 'E' // 'E'
+	sw r2 [r7 + #0]
+	movi r2 'G' // 'G'
+	sw r2 [r7 + #0]
+	movi r2 'V' // 'V'
+	sw r2 [r7 + #0]
+	movi r2 '!' // '!'
+	sw r2 [r7 + #0]
+	movi r2 '\n' // '\n'
+	sw r2 [r7 + #0]
+
+	halt

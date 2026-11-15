@@ -17,6 +17,25 @@
 	pNext 1
 }
 
+activePcb:  .fill pcbArray
+pcbIndex:   .fill 0
+nextPid:    .fill 1
+pcbArray:   .space ($Pcb.size * 4)
 
-kPcbArray: .space $Pcb.size*4
-kPcbIndex: .space 1
+
+// pcb_create(r1: pBase, r2: pLimit, r3: entryPc) -> pcbPointer?
+// Finds first stFree (0) slot in pcbArray and inits it
+pcb_create:
+	pushm {r4 r5 r7}
+
+	movi r4 pcbArray
+	movi r5 #4 // 4 pcb slots
+UGH
+	.find_free:
+		lw r7 [r4 + $Pcb.pState]
+		beq r7 r0 .init_slot
+
+	.init_slot:
+		movi r7 #1 // set pState to stFree (#1)
+		sw r7 [r4 + $Pcb.stFree]
+

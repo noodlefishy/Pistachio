@@ -1,0 +1,22 @@
+.struct Pcb {
+	pState 1
+	pPid 1
+	pNxpc 1
+	pr1 1
+	pr2 1
+	pr3 1
+	pr4 1
+	pr5 1
+	pr6 1
+	pr7 1
+	pBase 1
+	pLimit 1
+	pTopHeap 1
+	pQuantum 1
+	pWaitId 1
+	pNext 1
+}
+
+
+kPcbArray: .space $Pcb.size*4
+kPcbIndex: .space 1

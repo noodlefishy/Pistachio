@@ -11,7 +11,7 @@ k_boot:
 	movi r2 [0xff20] // pic mask
 	movi r1 0x00ff
 	sw r1 [r2 0]
-
+	sw r0 [kPcbIndex + #0]
 
 	// Preemptive scheduling at 50ms
 	movi r2 0xFF10

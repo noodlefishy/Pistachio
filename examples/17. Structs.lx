@@ -1,0 +1,77 @@
+main:
+	movi r6 stack
+
+	clr r5 // r5 = index (0, 1)
+	movi r4 #2 // r4 = count (2 people)
+	movi r3 people // r3 = pointer to current person struct
+
+	.init_loop:
+		beq r5 r4 .init_done
+
+		// Store name pointer: people[i].name = names[i]
+		movi r1 names
+		add r1 r1 r5
+		lw r2 [r1 + #0] // r2 = n1 or n2 (pointer to string)
+		sw r2 [r3 + $person.name]
+
+		// Store age integer: people[i].age = *(ages[i])
+		movi r1 ages
+		add r1 r1 r5
+		lw r1 [r1 + #0] // r1 = a1 or a2 (pointer to age word)
+		lw r2 [r1 + #0] // r2 = 10 or 20 (actual age value)
+		sw r2 [r3 + $person.age]
+
+		addi r3 r3 $person.size // Advance pointer to next struct
+		addi r5 r5 #1 // index++
+		b .init_loop
+
+	.init_done:
+
+	movi r4 people // r4 = current struct pointer
+	movi r5 #2 // r5 = remaining people
+
+	.print_loop:
+		beq r5 r0 .done
+
+		movi r1 s // Format: "My name is %s. I am %d years old\n"
+		mov r2 r4 // Struct [name_ptr, age_val] IS the printf args array!
+		call printf
+
+		addi r4 r4 $person.size // Advance to next person struct
+		subi r5 r5 #1 // count--
+		b .print_loop
+
+	.done:
+		halt
+
+s:      .fill "My name is %s. I am %d years old\n "
+people: .space ($person.size * 2)
+
+names:  .fill { n1 n2 }
+ages:   .fill { a1 a2 }
+n1:     .fill "Bob"
+n2:     .fill "Milo"
+a1:     .fill 10
+a2:     .fill 20
+
+.struct person {
+	name 1
+	age  1
+}
+
+stack:
+	.space 50
+
+//	syscall #2
+//
+//	movi r1 0xFF00
+// 	movi r2 #104
+//	sw   r2 [r1 + #0]
+//	movi r1 20000
+//	.burn_time:
+//		subi r1 r1 1
+//		bne  r1 r0 .burn_time
+//
+//	syscall #2
+//
+//	halt

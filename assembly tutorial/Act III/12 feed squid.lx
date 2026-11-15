@@ -1,5 +1,7 @@
 // Mission 12: Vlad eats 15 carrots from slot 1.
 // Goal on halt: cargo_bay slot 1 equals 35.
+// ./lx -i "assembly tutorial/Act III/12 feed squid.lx"
+
 main:
 	movi r2 cargo_bay
 	lw   r1 [r2 + #1]

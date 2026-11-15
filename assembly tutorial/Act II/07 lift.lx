@@ -1,5 +1,7 @@
 // Mission 07: Pulse valve (+25m) until depth reaches 250m.
 // Goal on halt: r1 == 250, r3 == 10.
+// ./lx -i "assembly tutorial/Act II/07 elevator.lx"
+
 main:
 	movi r1 #0
 	movi r2 #250

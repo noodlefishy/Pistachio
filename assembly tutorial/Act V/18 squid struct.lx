@@ -1,5 +1,7 @@
 // Mission 18: Reduce Lord Bartholomew's hunger from 90 to 70 using structs.
 // Goal on halt: bartholomew's hunger field equals 70.
+// ./lx -i "assembly tutorial/Act V/18 squid struct.lx"
+
 .struct Squid {
 	id     1
 	hunger 1

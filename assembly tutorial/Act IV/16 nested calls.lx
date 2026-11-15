@@ -1,5 +1,7 @@
 // Mission 16: outer_func calls inner_func without clobbering r7.
 // Goal on halt: r1 == 25.
+// ./lx -i "assembly tutorial/Act IV/16 nested calls.lx"
+
 main:
 	movi r6 stack
 	movi r1 #5

@@ -1,5 +1,7 @@
 // Mission 05: Door opens if Valve A (r2) is ON OR Valve B (r3) is NOT ON.
 // Goal on halt: r1 == 1.
+// ./lx -i "assembly tutorial/Act I/05 airlock.lx"
+
 main:
 	movi r2 #0
 	movi r3 #0

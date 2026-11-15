@@ -1,5 +1,7 @@
 // Mission 09: Hull pressure (400) vs Shell strength (600).
 // Goal on halt: r3 == 1 (Safe).
+// ./lx -i "assembly tutorial/Act II/09 hull crush.lx"
+
 main:
 	movi r6 stack
 	movi r1 #400

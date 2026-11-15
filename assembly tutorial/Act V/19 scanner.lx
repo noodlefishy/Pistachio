@@ -1,5 +1,7 @@
 // Mission 19: Scan 3 squids in ICU to find lowest health (Patient 102).
 // Goal on halt: r4 == 102.
+// ./lx -i "assembly tutorial/Act I/19 scanner.lx"
+
 .struct Patient {
 	id     1
 	health 1

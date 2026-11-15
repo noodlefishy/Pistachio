@@ -1,5 +1,7 @@
 // Mission 04: Net lift = Lift (500) - Ballast (320) - Barnaby (125) - Trim (10).
 // Goal on halt: r1 == 45.
+// ./lx -i "assembly tutorial/Act I/04 ballast.lx"
+
 main:
 	movi r1 #500
 	movi r2 #320

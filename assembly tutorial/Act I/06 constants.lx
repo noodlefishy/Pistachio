@@ -1,5 +1,7 @@
 // Mission 06: Feeding doses must be compile-time constants using .equ.
 // Goal on halt: r1 == 25, r2 == 50, r3 == 25.
+// ./lx -i "assembly tutorial/Act I/04 constants.lx"
+
 .equ SMALL_DOSE #25
 .equ LARGE_DOSE #50
 

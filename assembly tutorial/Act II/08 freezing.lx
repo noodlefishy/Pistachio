@@ -1,5 +1,7 @@
 // Mission 08: Lower temperature from +5 down to -10.
 // Goal on halt: r1 == -10.
+// ./lx -i "assembly tutorial/Act II/08 lift.lx"
+
 main:
 	movi r1 #5
 	movi r2 #-10

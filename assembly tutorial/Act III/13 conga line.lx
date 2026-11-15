@@ -1,5 +1,7 @@
 // Mission 13: Count 4 cuttlefish in memory until null sentinel (0).
 // Goal on halt: r2 == 4.
+// ./lx -i "assembly tutorial/Act III/13 conga line.lx"
+
 main:
 	movi r1 squid_line
 	clr  r2

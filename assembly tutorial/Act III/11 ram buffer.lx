@@ -1,5 +1,7 @@
 // Mission 11: Reserve 3 loaded crates and 4 empty holding pens.
 // Goal on halt: r1 == 10, r2 == 20, r3 == 30.
+// ./lx -i "assembly tutorial/Act III/11 ram buffer.lx"
+
 main:
 	movi r4 crates
 	lw   r1 [r4 + #0]

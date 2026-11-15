@@ -1,5 +1,7 @@
 // Mission 17: Transmit 'S', 'O', 'S', '\n' to console MMIO 0xFF00.
 // Goal on halt: Console displays "SOS\n".
+// ./lx -i "assembly tutorial/Act IV/17 char literals.lx"
+
 main:
 	movi r1 0xFF01
 

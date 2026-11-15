@@ -1,5 +1,7 @@
 // Mission 15: Double input power using a subroutine.
 // Goal on halt: r1 == 80.
+// ./lx -i "assembly tutorial/Act IV/15 subroutines.lx"
+
 main:
 	movi r6 stack
 	movi r1 #40

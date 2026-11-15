@@ -1,5 +1,7 @@
 // Mission 03: Pip's soup recipe needs 45 Vitamin A + 30 Vitamin C + 70 Sugar = 145 units.
 // Goal on halt: r1 == 145.
+// ./lx -i "assembly tutorial/Act I/03 blender.lx"
+
 main:
 	movi r1 #45
 	movi r2 #30

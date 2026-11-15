@@ -3,20 +3,22 @@
 > The deep-sea squids are staying ☹️. Armed with crates of yummy carrots and the **.S.S Pistachio**
 > pilot Jamie must descend into the Challenger Deep.
 > Unfortunately, the previous pilot left the sub's 16-bit flight computer riddled n diddled with buggy, sabotaged code.
+> For documentation go to https://github.com/noodlefishy/Pistachio/wiki/ and check the **3. Ink Assembly Language** in
+> the sidebar.
 
 ## How to play
 
 Run any mission directly with the `lx` command:
 
 ```shell
-./lx -i "assembly tutorial/01 Reactor online.lx"
+`./lx -i "assembly tutorial/Act I/01 reactor.lx"`
 ```
 
 If a missing hangs or fails, don't worry, use the interactive debugger to inspect registers and step though
 instructions:
 
 ```shell
-`./lx -i "assembly tutorial/01 Reactor online.lx"`
+`./lx -i "assembly tutorial/Act I/01 reactor.lx"` --debug
 ```
 
 Inside `(lx-dbg) > `:
@@ -40,7 +42,7 @@ Inside `(lx-dbg) > `:
 
 ### Act II: The Descent (500m - 1000m)
 
-- `07 elevator.lx` — The Depth Loop; overshooting target depth.
+- `07 lift.lx` — The Depth Loop; overshooting target depth.
 - `08 freezing.lx` — The Thermocline; negative temperature decrement loops.
 - `09 hull crush.lx` — Pressure Logic; inverted comparison checks.
 - `10 trampoline.lx` — The Long Jump; branch range overflow.
@@ -61,8 +63,8 @@ Inside `(lx-dbg) > `:
 ### Act V: Trench Triage (8000m - 11000m)
 
 - `18 squid struct.lx` — Medical Dossier; hardcoded versus struct offsets.
-- `19 triage scanner.lx` — Critical Patient; walking arrays of structs.
+- `19 scanner.lx` — Critical Patient; walking arrays of structs.
 
 ### Act VI: Challenger Deep (11000m)
 
-- `20 colossal king.lx` — The Dark Canvas; the missing display refresh.
+- `20 cuttlefish king.lx` — The Dark Canvas; the missing display refresh.

@@ -1,5 +1,7 @@
 // Mission 14: Push Mild (#10) then Spicy (#99) onto LIFO stack.
 // Goal on halt: r1 == 99, r2 == 10.
+// ./lx -i "assembly tutorial/Act III/14 torpedo stack.lx"
+
 main:
 	movi r6 tube_stack
 	movi r3 #10

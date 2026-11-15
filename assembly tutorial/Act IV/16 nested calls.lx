@@ -1,0 +1,18 @@
+// Mission 16: outer_func calls inner_func without clobbering r7.
+// Goal on halt: r1 == 25.
+main:
+	movi r6 stack
+	movi r1 #5
+	call outer_func
+	halt
+
+outer_func:
+	call inner_func
+	addi r1 r1 #15
+	ret
+
+inner_func:
+	add r1 r1 r1
+	ret
+
+stack: .space 20

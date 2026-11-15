@@ -1,0 +1,15 @@
+// Mission 14: Push Mild (#10) then Spicy (#99) onto LIFO stack.
+// Goal on halt: r1 == 99, r2 == 10.
+main:
+	movi r6 tube_stack
+	movi r3 #10
+	movi r4 #99
+
+	push r3
+	push r4
+
+	pop r2
+	pop r1
+	halt
+
+tube_stack: .space 10

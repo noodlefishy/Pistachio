@@ -1,0 +1,19 @@
+// Mission 20: Blit a golden carrot (0xFD20) at (32, 32) to save the King.
+// Goal on halt: Window opens, pixel plots, missing screen refresh.
+main:
+	movi r2 0xFF03
+	movi r1 #1
+	sw   r1 [r2 + #0]
+
+	movi r2 0xFF07
+	movi r1 #32
+	sw   r1 [r2 + #0]
+	sw   r1 [r2 + #1]
+
+	movi r2 0xFF09
+	movi r1 0xFD20
+	sw   r1 [r2 + #0]
+	sw   r1 [r2 + #0]
+	sw   r1 [r2 + #0]
+
+	halt

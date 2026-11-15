@@ -1,0 +1,11 @@
+// Mission 08: Lower temperature from +5 down to -10.
+// Goal on halt: r1 == -10.
+main:
+	movi r1 #5
+	movi r2 #-10
+
+	.cooling:
+		addi r1 r1 #1
+		bne  r1 r2 .cooling
+
+	halt

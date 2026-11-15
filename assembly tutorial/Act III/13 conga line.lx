@@ -1,0 +1,21 @@
+// Mission 13: Count 4 cuttlefish in memory until null sentinel (0).
+// Goal on halt: r2 == 4.
+main:
+	movi r1 squid_line
+	clr  r2
+
+	.walk:
+		lw   r3 [r1 + #0]
+		beq  r3 r0 .done
+		addi r2 r2 #1
+		b    .walk
+
+	.done:
+		halt
+
+squid_line:
+	.fill 12
+	.fill 45
+	.fill 80
+	.fill 22
+	.fill 0

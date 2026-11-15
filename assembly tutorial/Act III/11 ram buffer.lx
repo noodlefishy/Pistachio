@@ -1,0 +1,14 @@
+// Mission 11: Reserve 3 loaded crates and 4 empty holding pens.
+// Goal on halt: r1 == 10, r2 == 20, r3 == 30.
+main:
+	movi r4 crates
+	lw   r1 [r4 + #0]
+	lw   r2 [r4 + #1]
+	lw   r3 [r4 + #2]
+	halt
+
+crates:
+	.space 3
+
+holding_pens:
+	.space 4

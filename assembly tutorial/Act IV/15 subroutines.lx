@@ -1,0 +1,13 @@
+// Mission 15: Double input power using a subroutine.
+// Goal on halt: r1 == 80.
+main:
+	movi r6 stack
+	movi r1 #40
+	call double_power
+	halt
+
+double_power:
+	add r1 r1 r1
+	b   double_power
+
+stack: .space 10

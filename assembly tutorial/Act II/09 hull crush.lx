@@ -1,0 +1,17 @@
+// Mission 09: Hull pressure (400) vs Shell strength (600).
+// Goal on halt: r3 == 1 (Safe).
+main:
+	movi r6 stack
+	movi r1 #400
+	movi r2 #600
+	bgt r1 r2 .safe
+
+	.crushed:
+		clr r3
+		halt
+
+	.safe:
+		movi r3 #1
+		halt
+
+stack: .space 10

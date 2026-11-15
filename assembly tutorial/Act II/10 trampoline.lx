@@ -1,0 +1,13 @@
+// Mission 10: Jump past the 65-word safety buffer to the trench bottom.
+// Goal on halt: r3 == 777.
+main:
+	movi r1 #1
+	movi r2 #1
+	beq r1 r2 .trench_bottom
+	halt
+
+	.space 65
+
+	.trench_bottom:
+		movi r3 #777
+		halt

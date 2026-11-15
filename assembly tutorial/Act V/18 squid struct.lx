@@ -1,0 +1,19 @@
+// Mission 18: Reduce Lord Bartholomew's hunger from 90 to 70 using structs.
+// Goal on halt: bartholomew's hunger field equals 70.
+.struct Squid {
+	id     1
+	hunger 1
+	health 1
+}
+
+main:
+	movi r1 bartholomew
+	movi r2 #90
+	sw   r2 [r1 + $Squid.hunger]
+
+	lw   r2 [r1 + #3]
+	subi r2 r2 #20
+	sw   r2 [r1 + #3]
+	halt
+
+bartholomew: .space $Squid.size

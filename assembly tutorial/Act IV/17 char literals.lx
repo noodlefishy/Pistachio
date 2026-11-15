@@ -1,0 +1,15 @@
+// Mission 17: Transmit 'S', 'O', 'S', '\n' to console MMIO 0xFF00.
+// Goal on halt: Console displays "SOS\n".
+main:
+	movi r1 0xFF01
+
+	movi r2 'S'
+	sw   r2 [r1 + #0]
+	movi r2 'O'
+	sw   r2 [r1 + #0]
+	movi r2 'S'
+	sw   r2 [r1 + #0]
+	movi r2 '\n'
+	sw   r2 [r1 + #0]
+
+	halt

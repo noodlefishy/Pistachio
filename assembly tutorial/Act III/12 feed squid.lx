@@ -1,0 +1,13 @@
+// Mission 12: Vlad eats 15 carrots from slot 1.
+// Goal on halt: cargo_bay slot 1 equals 35.
+main:
+	movi r2 cargo_bay
+	lw   r1 [r2 + #1]
+	subi r1 r1 #15
+	lw   r1 [r2 + #1]
+	halt
+
+cargo_bay:
+	.fill 100
+	.fill 50
+	.fill 25

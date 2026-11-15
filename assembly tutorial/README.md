@@ -1,6 +1,6 @@
 # Project Calamari Fighter's Manual
 
-> The deep-sea squids are staying ☹️. Armed with crates of yummy carrots and the **.S.S Pistachio**
+> The deep-sea squids are dying ☹️. Armed with crates of yummy carrots and the **.S.S Pistachio**
 > pilot Jamie must descend into the Challenger Deep.
 > Unfortunately, the previous pilot left the sub's 16-bit flight computer riddled n diddled with buggy, sabotaged code.
 > For documentation go to https://github.com/noodlefishy/Pistachio/wiki/ and check the **3. Ink Assembly Language** in

@@ -1,0 +1,10 @@
+// Mission 04: Net lift = Lift (500) - Ballast (320) - Barnaby (125) - Trim (10).
+// Goal on halt: r1 == 45.
+main:
+	movi r1 #500
+	movi r2 #320
+	movi r3 #125
+	sub r1 r2 r1
+	sub r1 r1 r3
+	subi r1 r1 #10
+	halt

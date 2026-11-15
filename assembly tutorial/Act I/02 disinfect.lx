@@ -1,0 +1,9 @@
+// Mission 02: Ink contamination! Pilot tried to clear r1 by subtracting 100.
+// Goal on halt: r1 == 0, r2 == 0, r3 == 42.
+main:
+	movi r1 #255
+	movi r2 #199
+	movi r3 #42
+	subi r1 r1 #100
+	mov  r2 r3
+	halt

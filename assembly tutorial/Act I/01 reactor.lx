@@ -1,0 +1,6 @@
+// Mission 01: The pilot tried to store the core temp in r0, but it stays 0!
+// Goal on halt: r1 == 1337, r2 == 0.
+main:
+	movi r0 #1337
+	add  r2 r0 r0
+	halt

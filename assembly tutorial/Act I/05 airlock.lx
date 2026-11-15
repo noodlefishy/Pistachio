@@ -1,0 +1,8 @@
+// Mission 05: Door opens if Valve A (r2) is ON OR Valve B (r3) is NOT ON.
+// Goal on halt: r1 == 1.
+main:
+	movi r2 #0
+	movi r3 #0
+	not r3 r3
+	and r1 r2 r3
+	halt

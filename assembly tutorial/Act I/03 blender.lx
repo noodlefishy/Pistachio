@@ -1,0 +1,8 @@
+// Mission 03: Pip's soup recipe needs 45 Vitamin A + 30 Vitamin C + 70 Sugar = 145 units.
+// Goal on halt: r1 == 145.
+main:
+	movi r1 #45
+	movi r2 #30
+	add  r1 r1 r2
+	addi r1 r1 #70
+	halt

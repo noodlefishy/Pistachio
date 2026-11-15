@@ -1,0 +1,10 @@
+// Mission 06: Feeding doses must be compile-time constants using .equ.
+// Goal on halt: r1 == 25, r2 == 50, r3 == 25.
+.equ SMALL_DOSE #25
+.equ LARGE_DOSE #50
+
+main:
+	movi r1 SMALL_DOSE
+	movi r2 LARGE_DOSE
+	sub  r3 r1 r2
+	halt

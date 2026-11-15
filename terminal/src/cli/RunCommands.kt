@@ -15,7 +15,7 @@ suspend fun handleCompileAndRun(args: List<String>) {
 	val flags = CliFlags.parse(args)
 	if (flags.positionalArgs.isEmpty()) throw IllegalArgumentException("Missing input files for -i")
 
-	val baseAddr = MemoryMapRanges.userLandRange.first // 0x3000
+	val baseAddr = 0u
 	val linked = linkUserSources(flags.positionalArgs, flags.libraryPaths, baseAddr.toUShort())
 
 	if (flags.outPath != null || flags.isDebug) {
@@ -34,8 +34,9 @@ suspend fun handleCompileAndRun(args: List<String>) {
 	}
 
 	val cpu = Cpu(memory).apply {
-		pbr = baseAddr.toUShort()
+		pbr = 0u
 		pc = 0u
+		isKernelMode = true
 	}
 	val debugger = Debugger(cpu, memory, linked.symbolMap)
 	val profiler = if (flags.isProfile) ExecutionProfiler(cpu, linked.symbolMap) else null

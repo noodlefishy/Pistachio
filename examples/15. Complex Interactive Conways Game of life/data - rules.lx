@@ -1,5 +1,5 @@
 // ===
-rule_pointer:			.fill rule_anneal
+rule_pointer:			.fill rule_conway
 // ===
 
 

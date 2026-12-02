@@ -1,0 +1,61 @@
+{
+  "name": "ink-assembly",
+  "displayName": "Ink Assembly",
+  "description": "Dont mind me! vscode support for labels and docs, and hovering and analysis for my lovely ink assembly!",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Linters"
+  ],
+  "activationEvents": [
+    
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "ink",
+        "aliases": [
+          "Ink Assembly",
+          "ink"
+        ],
+        "extensions": [
+          ".lx"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ink",
+        "scopeName": "source.ink",
+        "path": "./syntaxes/ink.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "ink",
+        "path": "./snippets/ink.code-snippets.json"
+      }
+    ],
+    "configuration": {
+      "title": "Ink Assembly",
+      "properties": {
+        "ink.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable static safety analysis and assembler hazard warnings."
+        },
+        "ink.diagnostics.styleHints": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn on Ink Assembly Style Guide violations (commas, multiple spaces, implicit memory brackets, # on directives)."
+        }
+      }
+    }
+  }
+}

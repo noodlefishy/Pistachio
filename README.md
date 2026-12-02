@@ -48,6 +48,7 @@ assembly language (**Ink Assembly**), a multi-file two-pass **Linker**, an inter
 ├── tools/            # Browser-based Sprite Editor and 3x5 Font Generator
 └── lx                # All-in-one root CLI driver launcher
 ```
+(.vscode/extensions/ink-assembly/ is the VS Code extension )
 
 ---
 
@@ -148,6 +149,24 @@ stack:
     .space 100
 ```
 
+### VS Code Extension
+
+An official zero-dependency VS Code extension lives in `.vscode/extensions/ink-assembly/`:
+
+- **Context-Aware Completions:** Suggests local `.scoped` labels, workspace `.lx` global labels (with InkDoc signatures),
+  `.equ` constants, `.struct` fields/sizes, registers, and all 8 core + 23 macro instructions.
+- **Rich Hover Tooltips:** Displays instruction/macro expansions, register ABI roles, extracted InkDoc blocks, 16-bit
+  hex/decimal/binary/MMIO hardware lookups, and iterative branch-relaxation word counts.
+- **Navigation & Outline:** Go-to-Definition (`F12`), Find References (`Shift+F12`), Rename (`F2`), and Document
+  Symbols.
+- **Live Static Diagnostics:** Catches immediate range overflows, ABI clobbers (`r7`, `r4`/`r5`), `popm` ordering bugs,
+  `blt`/`bgt` `r6` hazards, and style violations—with `// ink-ignore` suppressions and `Cmd+.` Quick Fixes.
+
+```bash
+# Link into your local VS Code extensions folder
+ln -s "$(pwd)/.vscode/extensions/ink-assembly" ~/.vscode/extensions/ink-assembly
+```
+
 ---
 
 ## What's Working Today
@@ -161,7 +180,7 @@ stack:
 - [x] **Comprehensive Standard Library:** First-fit dynamic heap allocator (`alloc.lx`), 16-cycle binary long division
   (`maths.lx`), 2D graphics engine (`gfx.lx`), string manipulation (`string.lx`), and formatted `printf` (`fmt.lx`).
 - [x] **Hardware Peripherals:** Swing & Canvas display, timer, DMA controller, and TCP/UDP sockets.
-
+- [x] **VS Code Extension:** Workspace-aware label/struct completions, InkDoc & MMIO hover tooltips, symbol navigation, and live static ABI/style diagnostics.
 
 ## Plans: Pistachio-μK (Operating System)
 
@@ -197,6 +216,9 @@ Word sizes, registers, and instruction encoding.
 - **[Interactive Debugger (
   `lx-dbg`) Reference](https://github.com/noodlefishy/Pistachio/wiki/Interactive-Debugger-(lx-dbg)-Reference)** —
   Debugger commands and workflows.
+- **[VS Code Extension](https://github.com/noodlefishy/Pistachio/wiki/VS-Code-Extension)** — Setup, completions,
+  InkDoc/MMIO hovers, navigation, and
+  **[diagnostics & suppressions](https://github.com/noodlefishy/Pistachio/wiki/Ink-Extension-Diagnostics)**.
 
 ---
 

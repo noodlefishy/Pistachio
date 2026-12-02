@@ -46,6 +46,8 @@ alloc:
 	beq r2 r0 .size_even
 	addi r1 r1 #1
 
+	movi r8 #20
+
 	.size_even:
 		movi r4 alloc_internal_heap_start
 

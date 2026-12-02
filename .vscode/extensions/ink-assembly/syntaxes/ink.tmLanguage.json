@@ -1,0 +1,154 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Ink Assembly",
+  "scopeName": "source.ink",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#chars" },
+    { "include": "#labels" },
+    { "include": "#directives" },
+    { "include": "#scoped_label_refs" },
+    { "include": "#registers" },
+    { "include": "#magic_constants" },
+    { "include": "#user_constants" },
+    { "include": "#instructions_core" },
+    { "include": "#instructions_pseudo" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.ink",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.ink",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.ink",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.ink",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "chars": {
+      "patterns": [
+        {
+          "name": "constant.character.ink",
+          "match": "'(?:\\\\[nrt0\\\\']|[^'\\\\])'"
+        }
+      ]
+    },
+    "labels": {
+      "patterns": [
+        {
+          "name": "entity.name.function.label.global.ink",
+          "match": "^[a-zA-Z_][a-zA-Z0-9_]*:"
+        },
+        {
+          "name": "entity.name.label.scoped.ink",
+          "match": "^[ \\t]*\\.[a-zA-Z_][a-zA-Z0-9_]*:"
+        },
+        {
+          "name": "variable.other.member.struct.ink",
+          "match": "^[ \\t]+[a-zA-Z_][a-zA-Z0-9_]*:"
+        }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "name": "keyword.other.directive.ink",
+          "match": "\\.(equ|struct|fill|space)\\b"
+        }
+      ]
+    },
+    "scoped_label_refs": {
+      "patterns": [
+        {
+          "name": "entity.name.label.scoped.reference.ink",
+          "match": "(?<![a-zA-Z0-9_$])\\.[a-zA-Z_][a-zA-Z0-9_]*\\b"
+        }
+      ]
+    },
+    "registers": {
+      "patterns": [
+        {
+          "name": "variable.language.register.ink",
+          "match": "(?i)\\b(r[0-7]|sp|lr|zr|rv|a[1-3]|t[12])\\b"
+        }
+      ]
+    },
+    "magic_constants": {
+      "patterns": [
+        {
+          "name": "constant.language.magic.ink",
+          "match": "\\$(AONS|SBIT|MXIT|UNIT|M_OC|M_RA|M_RB|M_RC|M_I7|M_I10|M_LB|M_UB|S_OC|S_RA|S_RB|HPLI|LNLI|HUI)\\b"
+        }
+      ]
+    },
+    "user_constants": {
+      "patterns": [
+        {
+          "name": "variable.other.constant.ink",
+          "match": "\\$[a-zA-Z_][a-zA-Z0-9_]*(?:\\.[a-zA-Z_][a-zA-Z0-9_]*)?\\b"
+        }
+      ]
+    },
+    "instructions_core": {
+      "patterns": [
+        {
+          "name": "keyword.control.mnemonic.core.ink",
+          "match": "(?i)\\b(add|addi|nand|lui|lw|sw|beq|jalr)\\b"
+        }
+      ]
+    },
+    "instructions_pseudo": {
+      "patterns": [
+        {
+          "name": "keyword.control.mnemonic.pseudo.ink",
+          "match": "(?i)\\b(movi|lli|mov|clr|not|and|or|sub|subi|bne|blt|bgt|b|j|push|pop|pushm|popm|call|ret|syscall|halt|nop)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.ink",
+          "match": "(?i)(?:#-?|-)?\\b0x[0-9a-f]+\\b"
+        },
+        {
+          "name": "constant.numeric.decimal.ink",
+          "match": "(?:#-?|-)?\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arithmetic.ink",
+          "match": "[+\\-*/]"
+        },
+        {
+          "name": "punctuation.bracket.ink",
+          "match": "[\\[\\]{}()]"
+        }
+      ]
+    }
+  }
+}

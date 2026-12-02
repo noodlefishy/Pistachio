@@ -15,11 +15,22 @@ class TokenReader(val tokens: List<Token>, var index: Int = 0) {
         throw SyntaxException("Expected Register (e.g., r1-r7)")
     }
 
+    fun nextPairReg(): PairRegisterToken {
+        val t = tokens.getOrNull(index++)
+        if (t is PairRegisterToken) return t
+        throw SyntaxException("Expected 32-bit Register Pair (r12, r23, r34, r45)")
+    }
+
     fun nextArg(): Argument {
         return when (val t = tokens.getOrNull(index++)) {
             is ImmediateToken -> ImmArg(t.value)
             is ConstantRefToken -> ConstArg(t.constName, t.line, t.column)
-            is ExpressionToken -> ExprArg(ExpressionEvaluator.parse(t.rawExpression, t.line, t.column), t.rawExpression, t.line, t.column)
+            is ExpressionToken -> ExprArg(
+                ExpressionEvaluator.parse(t.rawExpression, t.line, t.column),
+                t.rawExpression,
+                t.line,
+                t.column
+            )
             is SymbolReferenceToken -> SymArg(t.symbolName, t.line, t.column)
             else -> throw SyntaxException("Expected Number, Constant, Expression, or Label")
         }

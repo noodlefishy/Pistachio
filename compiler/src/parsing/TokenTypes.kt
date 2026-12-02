@@ -55,3 +55,11 @@ object EndOfLineToken : Token {
     override val line: Int = 0
     override val column: Int = 0
 }
+
+data class PairRegisterToken(
+    val lo: RegisterType,
+    val hi: RegisterType,
+    override val lexeme: String,
+    override val line: Int,
+    override val column: Int
+) : Token

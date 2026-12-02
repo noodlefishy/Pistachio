@@ -1,3 +1,4 @@
+// ink-disable writeR0
 // ink-disable beqOutOfRange
 // ===
 // MAIN ENTRYPOINT & INTERACTION LOOP
@@ -487,7 +488,7 @@ main:
 
 		// VSYNC DELAY
 		movi r2 0xFF0C
-		lw r0 [r2 + #0]
+		lw r0 [r2 + #0] 
 
 		movi r7 .sim_loop
 		jalr r0 r7 #0

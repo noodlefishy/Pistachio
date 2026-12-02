@@ -34,8 +34,11 @@ object StaticAnalyser {
 
 		// 1. Per-statement safety checks
 		for (i in statements.indices) {
-			val stmt = statements[i]
-
+			val stmt: Statement= statements[i]
+			if ("ink-ignore" in rawLines[stmt.line-1]) continue
+			if ("ink-disable" in rawLines[0]) continue
+			// TODO one day make the Analyser actually know whats being ignored, at least vs code knows
+			
 			checkZeroRegisterWrite(fileName, stmt, candidateWarnings)
 			checkImmediateRanges(fileName, stmt, context, candidateWarnings)
 			checkStackPointerMisuse(fileName, stmt, candidateWarnings)

@@ -7,7 +7,7 @@ class MnemonicTokenRule : TokenRule {
     private val validOpcodes = Mnemonics.entries.map { it.name.lowercase() } +
             listOf(".fill", ".space", ".equ", ".struct")
 
-    private val regex = Regex("""^(?i)(\.?[a-z_]+)\b""")
+    private val regex = Regex("""^(?i)(\.?[a-z_][a-z0-9_]*)\b""") // i hate you
 
     override fun match(source: String, index: Int, line: Int, column: Int): TokenRule.MatchResult? {
         val match = regex.find(source.substring(index)) ?: return null

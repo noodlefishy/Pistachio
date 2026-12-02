@@ -1,41 +1,102 @@
+// =============================================================================
+// Example 17: 32-Bit Integer Arithmetic Demo
+// Description:
+//   Demonstrates 32-bit addition, multiplication, subtraction (negative),
+//   division, and signed comparison using register pairs and lib/math32.lx.
+// Run with:
+//   ./lx -i "examples/17. 32-bit Arithmetic Demo.lx" -l "program files/lib"
+// =============================================================================
+
 main:
 	movi r6 stack
 
-	movi r1 [n]
-	movi r2 [bob]
-	sw   r1 [r2 + $person.name]
+	movi r1 msg_banner
+	call prints
 
-	movi r1 #25
-	sw   r1 [r2 + $person.age]
 
-	movi r1 s
-	movi r2 bob
+	Movi32 r12 #1 0x86A0 // 100,000
+	movi32 r34 #3 0xD090 // 250,000
+	call add32 // r12 = 350,000
+
+	movi r5 args
+	sw32 r12 [r5 + #0] // Arg 1: %ld
+	sw32 r12 [r5 + #2] // Arg 2: %lx
+
+	movi r1 fmt_add
+	movi r2 args
 	call printf
 
+	// -------------------------------------------------------------------------
+	// 2. Multiplication: 1,000 * 500 = 500,000 (0x0007_A120)
+	// -------------------------------------------------------------------------
+	movi32 r12 #0 #1000
+	movi32 r34 #0 #500
+	call mul32 // r12 = 500,000
+
+	movi r5 args
+	sw32 r12 [r5 + #0]
+	sw32 r12 [r5 + #2]
+
+	movi r1 fmt_mul
+	movi r2 args
+	call printf
+
+	// -------------------------------------------------------------------------
+	// 3. Subtraction (Signed Negative): 100,000 - 500,000 = -400,000
+	// -------------------------------------------------------------------------
+	movi32 r12 #1 0x86A0 // 100,000
+	movi32 r34 #7 0xA120 // 500,000
+	call sub32 // r12 = -400,000
+
+	movi r5 args
+	sw32 r12 [r5 + #0]
+
+	movi r1 fmt_sub
+	movi r2 args
+	call printf
+
+	// -------------------------------------------------------------------------
+	// 4. Division: 500,000 / 7 = 71,428 (rem 4)
+	// -------------------------------------------------------------------------
+	movi32 r12 #7 0xA120 // 500,000
+	movi r3 #7
+	call divu32_16 // r12 = quotient, r3 = remainder
+
+	movi r5 args
+	sw32 r12 [r5 + #0] // %ld
+	sw r3 [r5 + #2] // %d
+
+	movi r1 fmt_div
+	movi r2 args
+	call printf
+
+	// -------------------------------------------------------------------------
+	// 5. Signed Comparison: 350,000 < 500,000
+	// -------------------------------------------------------------------------
+	movi32 r12 #5 0x5730 // 350,000
+	movi32 r34 #7 0xA120 // 500,000
+	call cmp32 // Returns -1 (A < B), 0 (A == B), 1 (A > B)
+
+	blt r1 r0 .is_less
+	movi r1 msg_cmp_false
+	call prints
 	halt
 
-s:    .fill "My name is %s. I am %d years old\n"
-bob:  .space $person.size
-n:    .fill "Bob"
+	.is_less:
+		movi r1 msg_cmp_true
+		call prints
+		halt
 
-.struct person {
-	name 1
-	age  1
-}
+// =============================================================================
+// DATA SECTION
+// =============================================================================
+msg_banner:    .fill "=== Pistachio 32-Bit Math Demo ===\n"
+fmt_add:       .fill "100000 + 250000  = %ld (0x%lx)\n"
+fmt_mul:       .fill "1000 * 500       = %ld (0x%lx)\n"
+fmt_sub:       .fill "100000 - 500000  = %ld\n"
+fmt_div:       .fill "500000 / 7       = %ld (rem %d)\n"
+msg_cmp_true:  .fill "350000 < 500000  : TRUE\n"
+msg_cmp_false: .fill "350000 < 500000  : FALSE\n"
 
-stack:
-	.space 50
-
-//	syscall #2
-//
-//	movi r1 0xFF00
-// 	movi r2 #104
-//	sw   r2 [r1 + #0]
-//	movi r1 20000
-//	.burn_time:
-//		subi r1 r1 1
-//		bne  r1 r0 .burn_time
-//
-//	syscall #2
-//
-//	halt
+args:          .space 4
+stack:         .space 64

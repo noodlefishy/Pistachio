@@ -78,6 +78,7 @@ class Parser(
 
 			val opToken = lineTokens[reader.index]
 			if (opToken !is MnemonicToken) {
+				println("$opToken")
 				throwCompileError("Expected instruction, got '${opToken.lexeme}'", opToken.line)
 			}
 

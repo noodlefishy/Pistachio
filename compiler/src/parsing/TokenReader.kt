@@ -14,6 +14,12 @@ class TokenReader(val tokens: List<Token>, var index: Int = 0) {
         if (t is RegisterToken) return t.registerName
         throw SyntaxException("Expected Register (e.g., r1-r7)")
     }
+    
+    fun nextInt32(): Int {
+        val t = tokens.getOrNull(index++)
+        if (t is ImmediateToken) return t.intValue
+        throw SyntaxException("Expected 32-bit immediate number")
+}
 
     fun nextPairReg(): PairRegisterToken {
         val t = tokens.getOrNull(index++)

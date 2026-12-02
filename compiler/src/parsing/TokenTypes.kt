@@ -12,7 +12,11 @@ data class RegisterToken(
 ) : Token
 
 data class ImmediateToken(
-    val value: Short, override val lexeme: String, override val line: Int, override val column: Int
+    val value: Short,
+    override val lexeme: String,
+    override val line: Int,
+    override val column: Int,
+    val intValue: Int = value.toInt()
 ) : Token
 
 data class ConstantRefToken(

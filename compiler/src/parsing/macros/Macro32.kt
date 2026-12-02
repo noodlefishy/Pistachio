@@ -64,16 +64,17 @@ class MacroSw32(
 
 class MacroMovi32(
     val dest: PairRegisterToken,
-    val hiArg: Argument,
-    val loArg: Argument,
+    val value: Int,
     line: Int,
     col: Int
 ) : Statement(line, col) {
     override val size = 4
 
     override fun generate(context: ParserContext, address: Short): List<Instruction> {
-        val hiMovi = MacroMovi(dest.hi, hiArg, line, col).apply { scope = this@MacroMovi32.scope }
-        val loMovi = MacroMovi(dest.lo, loArg, line, col).apply { scope = this@MacroMovi32.scope }
+        val hi = (value ushr 16).toShort()
+        val lo = (value and 0xFFFF).toShort()
+        val hiMovi = MacroMovi(dest.hi, ImmArg(hi), line, col).apply { scope = this@MacroMovi32.scope }
+        val loMovi = MacroMovi(dest.lo, ImmArg(lo), line, col).apply { scope = this@MacroMovi32.scope }
         return hiMovi.generate(context, address) +
                 loMovi.generate(context, (address + 2).toShort())
     }

@@ -31,20 +31,22 @@ class ImmediateTokenRule(
         }
 
         return try {
-            val shortValue = parseNumberToShort(lexeme)
-            TokenRule.MatchResult(ImmediateToken(shortValue, lexeme, line, column), match.value.length)
+            // val shortValue = parseNumberToShort(lexeme)
+            val intVal = parseNumberToInt(lexeme)
+            TokenRule.MatchResult(ImmediateToken(intVal.toShort(), lexeme, line, column, intVal), match.value.length)  
+
         } catch (_: Exception) {
             throw IllegalArgumentException("Number '$lexeme' out of bounds for 16-bit at line $line, col $column")
         }
     }
 
-    private fun parseNumberToShort(str: String): Short {
+    private fun parseNumberToInt(str: String): Int {
         return when {
-            str.startsWith("0x", ignoreCase = true) -> str.substring(2).toInt(16).toShort()
-            str.startsWith("-0x", ignoreCase = true) -> ("-" + str.substring(3)).toInt(16).toShort()
-            str.startsWith("0") && str.length > 1 -> str.toInt(8).toShort()
-            str.startsWith("-0") && str.length > 2 -> ("-" + str.substring(2)).toInt(8).toShort()
-            else -> str.toInt(10).toShort()
+            str.startsWith("0x", ignoreCase = true) -> str.substring(2).toUInt(16).toInt()
+            str.startsWith("-0x", ignoreCase = true) -> -str.substring(3).toUInt(16).toInt()
+            str.startsWith("0") && str.length > 1 -> str.toInt(8)
+            str.startsWith("-0") && str.length > 2 -> -str.substring(2).toInt(8)
+            else -> str.toInt(10)
         }
     }
 }

@@ -5,9 +5,7 @@ import io.cuttlefish.RegisterType
 import io.cuttlefish.parsing.CompilationException
 import io.cuttlefish.parsing.PairRegisterToken
 import io.cuttlefish.parsing.SourceLine
-import io.cuttlefish.parsing.syntaxTree.Argument
-import io.cuttlefish.parsing.syntaxTree.ParserContext
-import io.cuttlefish.parsing.syntaxTree.Statement
+import io.cuttlefish.parsing.syntaxTree.*
 
 class MacroLw32(
     val dest: PairRegisterToken,

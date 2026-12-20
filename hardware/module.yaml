@@ -6,11 +6,10 @@ settings:
   jvm:
     release: 17
   kotlin:
-    serialization: json
+    serialization: enabled
 
 dependencies:
-  - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1
-  - $kotlin.serialization.json
-  - $kotlin.test
+  - $libs.kotlinx.coroutines.core
+  - $libs.kotlinx.serialization.json
 test-dependencies:
-  - $kotlin.test
+  - $libs.kotlin.test

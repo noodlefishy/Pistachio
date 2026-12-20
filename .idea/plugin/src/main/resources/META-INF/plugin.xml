@@ -1,0 +1,98 @@
+<idea-plugin>
+  <id>dev.pistachio.ink-assembly</id>
+  <name>Ink Assembly</name>
+  <vendor>Pistachio</vendor>
+  <description><![CDATA[
+    IntelliJ IDEA support for Pistachio Ink Assembly (.lx) files, ported from the VS Code ink-assembly extension.
+    <ul>
+      <li>Syntax highlighting for instructions, macros, directives, registers, labels, structs, constants, strings, chars, numbers, and comments</li>
+      <li>Context-aware code completion with live snippets for instructions, directives, registers, labels, .equ constants, .struct fields, and magic constants</li>
+      <li>Rich hover documentation (Quick Documentation) with macro expansions, branch offset relaxation status, 16-bit numeric breakdowns, and MMIO hardware mappings</li>
+      <li>Go to Definition, Find Usages, Rename Refactoring, and Structure View</li>
+      <li>Static safety analysis, ABI checks, style hints, suppression directives, and Quick Fixes</li>
+      <li>Live Templates: subroutine, inkdoc, module, main, trampoline</li>
+    </ul>
+  ]]></description>
+
+  <idea-version since-build="241"/>
+
+  <depends>com.intellij.modules.platform</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType
+        name="Ink Assembly"
+        implementationClass="dev.pistachio.ink.InkFileType"
+        fieldName="INSTANCE"
+        language="Ink"
+        extensions="lx"/>
+
+    <lang.parserDefinition
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkParserDefinition"/>
+
+    <lang.syntaxHighlighterFactory
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkSyntaxHighlighterFactory"/>
+
+    <colorSettingsPage
+        implementation="dev.pistachio.ink.InkColorSettingsPage"/>
+
+    <lang.commenter
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkCommenter"/>
+
+    <lang.braceMatcher
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkBraceMatcher"/>
+
+    <lang.quoteHandler
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkQuoteHandler"/>
+
+    <completion.contributor
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkCompletionContributor"/>
+
+    <lang.documentationProvider
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkDocumentationProvider"/>
+
+    <gotoDeclarationHandler
+        implementation="dev.pistachio.ink.InkGotoDeclarationHandler"/>
+
+    <referencesSearch
+        implementation="dev.pistachio.ink.InkReferencesSearch"/>
+
+    <renameHandler
+        implementation="dev.pistachio.ink.InkRenameHandler"/>
+
+    <lang.psiStructureViewFactory
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkStructureViewFactory"/>
+
+    <lang.foldingBuilder
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkFoldingBuilder"/>
+
+    <externalAnnotator
+        language="Ink"
+        implementationClass="dev.pistachio.ink.InkExternalAnnotator"/>
+
+    <applicationService
+        serviceImplementation="dev.pistachio.ink.InkSettings"/>
+
+    <applicationConfigurable
+        parentId="language"
+        instance="dev.pistachio.ink.InkSettingsConfigurable"
+        id="dev.pistachio.ink.settings"
+        displayName="Ink Assembly"/>
+
+    <defaultLiveTemplates file="/liveTemplates/Ink.xml"/>
+    <liveTemplateContext
+        contextId="INK_ASSEMBLY"
+        implementation="dev.pistachio.ink.InkLiveTemplateContext"/>
+
+    <projectService
+        serviceImplementation="dev.pistachio.ink.InkWorkspaceIndex"/>
+  </extensions>
+</idea-plugin>

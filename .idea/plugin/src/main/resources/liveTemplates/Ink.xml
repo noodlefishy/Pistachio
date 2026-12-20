@@ -1,0 +1,65 @@
+<templateSet group="Ink Assembly">
+  <template name="subroutine"
+            value="// =============================================================================&#10;// Subroutine: $NAME$(r1: $ARG_TYPE$) -&gt; r1: $RET_TYPE$&#10;//&#10;// Description:&#10;//   $DESC$&#10;//&#10;// Registers:&#10;//   Preserved: r4 r5 r6 r7&#10;//   Clobbered: r2 r3&#10;// =============================================================================&#10;$NAME$:&#10;&#9;pushm { r7 r4 r5 }&#10;&#10;&#9;$END$&#10;&#10;&#9;popm { r7 r4 r5 }&#10;&#9;ret"
+            description="ABI-compliant subroutine with InkDoc header and pushm/popm"
+            toReformat="false"
+            toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;subroutine_name&quot;" alwaysStopAt="true"/>
+    <variable name="ARG_TYPE" expression="" defaultValue="&quot;Short&quot;" alwaysStopAt="true"/>
+    <variable name="RET_TYPE" expression="" defaultValue="&quot;Unit&quot;" alwaysStopAt="true"/>
+    <variable name="DESC" expression="" defaultValue="&quot;Description&quot;" alwaysStopAt="true"/>
+    <context>
+      <option name="INK_ASSEMBLY" value="true"/>
+    </context>
+  </template>
+
+  <template name="inkdoc"
+            value="// =============================================================================&#10;// Subroutine: $NAME$(r1: $ARG_TYPE$) -&gt; r1: $RET_TYPE$&#10;//&#10;// Description:&#10;//   $DESC$&#10;//&#10;// Inputs:&#10;//   r1: $ARG_TYPE$ = $INPUT_DESC$&#10;//&#10;// Outputs:&#10;//   r1: $RET_TYPE$ = $OUTPUT_DESC$&#10;//&#10;// Registers:&#10;//   Preserved: r4 r5 r6 r7&#10;//   Clobbered: r2 r3&#10;// ============================================================================="
+            description="Full InkDoc subroutine documentation block"
+            toReformat="false"
+            toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;subroutine_name&quot;" alwaysStopAt="true"/>
+    <variable name="ARG_TYPE" expression="" defaultValue="&quot;Short&quot;" alwaysStopAt="true"/>
+    <variable name="RET_TYPE" expression="" defaultValue="&quot;Unit&quot;" alwaysStopAt="true"/>
+    <variable name="DESC" expression="" defaultValue="&quot;Description&quot;" alwaysStopAt="true"/>
+    <variable name="INPUT_DESC" expression="" defaultValue="&quot;Input description&quot;" alwaysStopAt="true"/>
+    <variable name="OUTPUT_DESC" expression="" defaultValue="&quot;Output description&quot;" alwaysStopAt="true"/>
+    <context>
+      <option name="INK_ASSEMBLY" value="true"/>
+    </context>
+  </template>
+
+  <template name="module"
+            value="// =============================================================================&#10;// MODULE: $NAME$ ($FILE$)&#10;//&#10;// Description:&#10;//   $DESC$&#10;// =============================================================================&#10;$END$"
+            description="Standard Ink Assembly module header"
+            toReformat="false"
+            toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue="&quot;Module Name&quot;" alwaysStopAt="true"/>
+    <variable name="FILE" expression="" defaultValue="&quot;lib/file.lx&quot;" alwaysStopAt="true"/>
+    <variable name="DESC" expression="" defaultValue="&quot;Description&quot;" alwaysStopAt="true"/>
+    <context>
+      <option name="INK_ASSEMBLY" value="true"/>
+    </context>
+  </template>
+
+  <template name="main"
+            value="main:&#10;&#9;movi r6 stack&#10;&#9;call heap_init&#10;&#10;&#9;$END$&#10;&#10;&#9;halt&#10;&#10;stack:&#10;&#9;.space 100"
+            description="Pistachio bare-metal program entrypoint"
+            toReformat="false"
+            toShortenFQNames="false">
+    <context>
+      <option name="INK_ASSEMBLY" value="true"/>
+    </context>
+  </template>
+
+  <template name="trampoline"
+            value="movi r7 .$TARGET$&#10;jalr r0 r7 #0"
+            description="JALR absolute trampoline for loops &gt; 63 instructions"
+            toReformat="false"
+            toShortenFQNames="false">
+    <variable name="TARGET" expression="" defaultValue="&quot;target&quot;" alwaysStopAt="true"/>
+    <context>
+      <option name="INK_ASSEMBLY" value="true"/>
+    </context>
+  </template>
+</templateSet>

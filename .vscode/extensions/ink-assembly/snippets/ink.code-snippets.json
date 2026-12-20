@@ -1,0 +1,84 @@
+{
+  "Subroutine Template": {
+    "prefix": "subroutine",
+    "body": [
+      "// =============================================================================",
+      "// Subroutine: ${1:subroutine_name}(r1: ${2:Short}) -> r1: ${3:Unit}",
+      "//",
+      "// Description:",
+      "//   ${4:Description}",
+      "//",
+      "// Registers:",
+      "//   Preserved: r4 r5 r6 r7",
+      "//   Clobbered: r2 r3",
+      "// =============================================================================",
+      "${1:subroutine_name}:",
+      "\tpushm { r7 r4 r5 }",
+      "",
+      "\t${0:// logic}",
+      "",
+      "\tpopm { r7 r4 r5 }",
+      "\tret"
+    ],
+    "description": "ABI-compliant subroutine with InkDoc header and pushm/popm"
+  },
+  "InkDoc Header": {
+    "prefix": "inkdoc",
+    "body": [
+      "// =============================================================================",
+      "// Subroutine: ${1:subroutine_name}(r1: ${2:Short}) -> r1: ${3:Unit}",
+      "//",
+      "// Description:",
+      "//   ${4:Description}",
+      "//",
+      "// Inputs:",
+      "//   r1: ${2:Short} = ${5:Input description}",
+      "//",
+      "// Outputs:",
+      "//   r1: ${3:Unit} = ${6:Output description}",
+      "//",
+      "// Registers:",
+      "//   Preserved: r4 r5 r6 r7",
+      "//   Clobbered: r2 r3",
+      "// ============================================================================="
+    ],
+    "description": "Full InkDoc subroutine documentation block"
+  },
+  "Module Header Template": {
+    "prefix": "module",
+    "body": [
+      "// =============================================================================",
+      "// MODULE: ${1:Module Name} (${2:lib/file.lx})",
+      "//",
+      "// Description:",
+      "//   ${3:Description}",
+      "// =============================================================================",
+      ""
+    ],
+    "description": "Standard Ink Assembly module header"
+  },
+  "Main Function Template": {
+    "prefix": "main",
+    "body": [
+      "main:",
+      "\tmovi r6 stack",
+      "\tcall heap_init",
+      "",
+      "\t${0:// code}",
+      "",
+      "\thalt",
+      "",
+      "stack:",
+      "\t.space 100"
+    ],
+    "description": "Pistachio bare-metal program entrypoint"
+  },
+  "Long Jump Trampoline": {
+    "prefix": "trampoline",
+    "body": [
+      "movi r7 .${1:target}",
+      "jalr r0 r7 #0"
+    ],
+    "description": "JALR absolute trampoline for loops > 63 instructions"
+  }
+}

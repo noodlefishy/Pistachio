@@ -1,3 +1,5 @@
+// ink-disable writeR0
+// ink-disable beqOutOfRange
 // ===
 // MAIN ENTRYPOINT & INTERACTION LOOP
 // ===
@@ -78,9 +80,9 @@ main:
 
 		// Reseed (R), Clear (C), Age Mode (Q)
 		movi r2 #82
-		beq r1 r2 .jmp_reseed
+		beq r1 r2 .jmp_reseed // ink-ignore beqOutOfRange
 		movi r2 #67
-		beq r1 r2 .jmp_clear
+		beq r1 r2 .clear_dispatch
 		movi r2 #81
 		beq r1 r2 .toggle_age
 
@@ -105,6 +107,9 @@ main:
 
 	.end_routing:
 		movi r7 .evaluate_mode
+		jalr r0 r7 #0
+	.clear_dispatch:
+		movi r7 .jmp_clear
 		jalr r0 r7 #0
 
 	// -------------------------------------------------------------------------
@@ -483,7 +488,7 @@ main:
 
 		// VSYNC DELAY
 		movi r2 0xFF0C
-		lw r0 [r2 + #0]
+		lw r0 [r2 + #0] 
 
 		movi r7 .sim_loop
 		jalr r0 r7 #0

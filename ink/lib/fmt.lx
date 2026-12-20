@@ -317,21 +317,24 @@ printf:
 
 		lw r2 [r5 + #0]
 
-		movi r3 #100
+		movi r3 'd'
 		beq r1 r3 .print_dec
 
-		movi r3 #120
+		movi r3 'x'
 		beq r1 r3 .print_hex
 
-		movi r3 #115
+		movi r3 's'
 		beq r1 r3 .print_str
 
-		movi r3 #99
+		movi r3 'c'
 		beq r1 r3 .print_char
 
-		movi r3 #37
+		movi r3 '%'
 		beq r1 r3 .print_percent
-
+		
+		movi r3 'l'
+		beq r1 r3 .parse_long
+		
 		movi r7 .next_char
 		jalr r0 r7 #0
 
@@ -378,7 +381,40 @@ printf:
 		movi r7 .next_char
 		jalr r0 r7 #0
 
-	.next_char:
+
+	.parse_long:
+		addi r4 r4 #1
+		lw r1 [r4 + #0]
+		movi r3 'd'
+		beq r1 r3 .print_long_dec
+		movi r3 'x'
+		beq r1 r3 .print_long_hex
+		movi r7 .next_char
+		jalr r0 r7 #0
+		
+		.print_long_dec:
+			lw r1 [r5 + #0] // lo
+			lw r2 [r5 + #1] // hi
+			movi r3 printf_buf
+			call itoa32
+			call prints
+			addi r5 r5 #2 // Advance past 2 words
+			movi r7 .next_char
+			jalr r0 r7 #0
+
+		.print_long_hex:
+			lw r1 [r5 + #0] // lo
+			lw r2 [r5 + #1] // hi
+			movi r3 printf_buf
+			call itox32
+			call prints
+			addi r5 r5 #2
+			movi r7 .next_char
+			jalr r0 r7 #0
+
+
+
+		.next_char:
 		addi r4 r4 #1
 		movi r7 .printf_loop
 		jalr r0 r7 #0
@@ -389,3 +425,83 @@ printf:
 
 	printf_buf:
 		.space 20
+
+// =============================================================================
+// Subroutine: itoa32(r1: lo, r2: hi, r3: CharArray) -> r1: CharArray
+// =============================================================================
+itoa32:
+	pushm { r7 r4 r5 }
+	push r3 // Save original buf pointer for return
+	mov r4 r3 // r4 = write cursor
+
+	movi r5 $SBIT
+	and r5 r2 r5
+	beq r5 r0 .extract_digits
+
+	movi r5 '-'
+	sw r5 [r4 + #0]
+	addi r4 r4 #1
+	call neg32
+
+	.extract_digits:
+		push r4 // Save digit start pointer for str_rev
+
+	.extract_loop:
+		movi r3 #10
+		call divu32_16 // (r1, r2) /= 10, r3 = remainder
+		addi r3 r3 #48
+		sw r3 [r4 + #0]
+		addi r4 r4 #1
+
+		bne r1 r0 .extract_loop
+		bne r2 r0 .extract_loop
+
+	sw r0 [r4 + #0] // Null-terminate
+	mov r2 r4
+	subi r2 r2 #1
+	pop r1 // Start pointer
+	call str_rev
+
+	pop r1 // Original buffer pointer
+	popm { r7 r4 r5 }
+	ret
+
+
+// =============================================================================
+// Subroutine: itox32(r1: lo, r2: hi, r3: CharArray) -> r1: CharArray
+// =============================================================================
+itox32:
+	pushm { r7 r4 r5 }
+	push r3
+	mov r4 r3
+	push r4
+
+	.itox32_loop:
+		movi r3 #16
+		call divu32_16
+		movi r5 #10
+		blt r3 r5 .itox32_digit
+
+	.itox32_alpha:
+		addi r3 r3 #55
+		b .itox32_write
+
+	.itox32_digit:
+		addi r3 r3 #48
+
+	.itox32_write:
+		sw r3 [r4 + #0]
+		addi r4 r4 #1
+
+		bne r1 r0 .itox32_loop
+		bne r2 r0 .itox32_loop
+
+	sw r0 [r4 + #0]
+	mov r2 r4
+	subi r2 r2 #1
+	pop r1
+	call str_rev
+
+	pop r1
+	popm { r7 r4 r5 }
+	ret

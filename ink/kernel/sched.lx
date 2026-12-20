@@ -4,8 +4,10 @@
 
 
 sched_tick:
+// Hmmm, I was so sheduling it
 
 
 
 
 restore_and_rti:
+// Hmmmm, i was so context switching it

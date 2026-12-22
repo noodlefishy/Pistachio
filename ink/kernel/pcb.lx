@@ -30,7 +30,6 @@ pcb_create:
 
 	movi r4 pcbArray
 	movi r5 #4 // 4 pcb slots
-UGH
 	.find_free:
 		lw r7 [r4 + $Pcb.pState]
 		beq r7 r0 .init_slot

@@ -35,13 +35,8 @@ fun printUsage() {
           --profile                            Prints execution profiler report on completion.
           
         Examples:
-          lx -os -k "kernel/boot.lx" -k "kernel/sched.lx" main.lx -l "ink/lib"
-          lx -os kernel/boot.lx kernel/sched.lx -- main.lx -l "ink/lib"
-          lx -os "ink/kernel/" main.lx -l "ink/lib" --debug
-          lx -i "examples/15. Complex Interactive Conways Game of life" -l "program files/lib" "program files/assets"
-          lx -os -k "kernel/boot.lx" -k "kernel/sched.lx" main.lx -l "program files/lib" "program files/assets"
-          lx -os kernel/boot.lx kernel/sched.lx -- main.lx -l "program files/lib" "program files/assets"
-          lx -os "program files/kernel/" main.lx -l "program files/lib" "program files/assets" --debug
+          lx -os -k "kernel/boot.lx" -k "kernel/sched.lx" ink/main.lx -l "ink/lib" -l "ink/assets"
+          lx -i "examples/15. Complex Interactive Conways Game of life" -l "ink/lib" "ink/assets"
         """.trimIndent()
 	)
 }

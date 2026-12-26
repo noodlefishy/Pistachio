@@ -81,7 +81,7 @@ suspend fun handleRun(args: List<String>) {
 }
 
 suspend fun handleRunOs(args: List<String>) {
-	val flags = CliFlags.parse(args)
+	@Suppress("DestructuringDeclaration") val flags = CliFlags.parse(args)
 
 	// Resolve kernel sources and userland sources flexibly
 	val [kernelSources, userSources] = when {
@@ -119,12 +119,14 @@ suspend fun handleRunOs(args: List<String>) {
 		}
 	}
 
+	@Suppress("DestructuringDeclaration")
 	val kernel = if (kernelSources.size == 1 && kernelSources[0].endsWith(".bin")) {
 		LinkedProgram(readBinaryImage(getFileOrThrow(kernelSources[0])).words, emptyMap())
 	} else {
 		assembleAndLinkKernel(kernelSources, flags.libraryPaths)
 	}
 
+	@Suppress("DestructuringDeclaration")
 	val user = if (userSources.size == 1 && userSources[0].endsWith(".bin")) {
 		LinkedProgram(readBinaryImage(getFileOrThrow(userSources[0])).words, emptyMap())
 	} else {

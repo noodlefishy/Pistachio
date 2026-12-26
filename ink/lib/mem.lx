@@ -22,7 +22,7 @@
 // =============================================================================
 mem_set:
 	push r4
-	movi r4 0xFF30
+	movi r4 $MMIO_DMA
 	sw r2 [r4 + #0]  // Source Value
 	sw r1 [r4 + #1]  // Destination Address
 	sw r3 [r4 + #2]  // Length
@@ -80,7 +80,7 @@ mem_cmp:
 mem_cpy:
 mem_mov:
 	push r4
-	movi r4 0xFF30
+	movi r4 $MMIO_DMA
 	sw r2 [r4 + #0]  // Source Address
 	sw r1 [r4 + #1]  // Destination Address
 	sw r3 [r4 + #2]  // Length

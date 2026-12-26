@@ -39,7 +39,7 @@ gfx_draw_char:
 	sw r3 [r5 + #3]
 
 	movi r4 #5
-	movi r7 0xFF07
+	movi r7 $MMIO_DISP
 
 	.row_loop:
 		beq r4 r0 .char_done
@@ -51,39 +51,39 @@ gfx_draw_char:
 
 		lw r1 [r5 + #0]
 		lw r2 [r5 + #1]
-		sw r1 [r7 + #0]
-		sw r2 [r7 + #1]
+		sw r1 [r7 + #4]
+		sw r2 [r7 + #5]
 
 		lw r1 [r5 + #2]
 
 		movi r2 #4
 		and r2 r3 r2
 		beq r2 r0 .skip_bit2
-		sw r1 [r7 + #2]
+		sw r1 [r7 + #6]
 		beq r0 r0 .check_bit1
 
 	.skip_bit2:
-		lw r2 [r7 + #0]
+		lw r2 [r7 + #4]
 		addi r2 r2 #1
-		sw r2 [r7 + #0]
+		sw r2 [r7 + #4]
 
 	.check_bit1:
 		movi r2 2
 		and r2 r3 r2
 		beq r2 r0 .skip_bit1
-		sw r1 [r7 + #2]
+		sw r1 [r7 + #6]
 		beq r0 r0 .check_bit0
 
 	.skip_bit1:
-		lw r2 [r7 + #0]
+		lw r2 [r7 + #4]
 		addi r2 r2 #1
-		sw r2 [r7 + #0]
+		sw r2 [r7 + #4]
 
 	.check_bit0:
 		movi r2 #1
 		and r2 r3 r2
 		beq r2 r0 .skip_bit0
-		sw r1 [r7 + #2]
+		sw r1 [r7 + #6]
 
 	.skip_bit0:
 		lw r2 [r5 + #1]
@@ -150,7 +150,7 @@ gfx_draw_string:
 // =============================================================================
 gfx_init:
 	movi r1 #1
-	movi r2 0xFF03
+	movi r2 $MMIO_DISP
 	sw r1 [r2 + #0]
 	ret
 
@@ -163,7 +163,7 @@ gfx_init:
 // =============================================================================
 gfx_present:
 	movi r1 #4
-	movi r2 0xFF03
+	movi r2 $MMIO_DISP
 	sw r1 [r2 + #0]
 	ret
 
@@ -176,8 +176,8 @@ gfx_present:
 // =============================================================================
 gfx_wait_until_close:
 	.is_open:
-		movi r1 0xFF06
-		lw r1 [r1 + #0]
+		movi r1 $MMIO_DISP
+		lw r1 [r1 + #3]
 		beq r1 r0 .quit
 		beq r0 r0 .is_open
 
@@ -193,11 +193,11 @@ gfx_wait_until_close:
 // =============================================================================
 gfx_clear:
 	push r4
-	movi r2 0xFF07
-	sw r0 [r2 + #0]  // Reset X=0
-	sw r0 [r2 + #1]  // Reset Y=0
+	movi r2 $MMIO_DISP
+	sw r0 [r2 + #4]  // Reset X=0
+	sw r0 [r2 + #5]  // Reset Y=0
 
-	movi r4 0xFF30
+	movi r4 $MMIO_DMA
 	sw r1 [r4 + #0]  // Source Value = Color (r1)
 	movi r2 0xFF09   // Destination = Display Draw Trigger
 	sw r2 [r4 + #1]
@@ -218,10 +218,10 @@ gfx_clear:
 // =============================================================================
 gfx_draw_pixel:
 	push r4
-	movi r4 0xFF07
-	sw r1 [r4 + #0]
-	sw r2 [r4 + #1]
-	sw r3 [r4 + #2]
+	movi r4 $MMIO_DISP
+	sw r1 [r4 + #4]
+	sw r2 [r4 + #5]
+	sw r3 [r4 + #6]
 	pop r4
 	ret
 
@@ -234,13 +234,13 @@ gfx_draw_pixel:
 // =============================================================================
 gfx_draw_h_line:
 	push r5
-	movi r5 0xFF07
-	sw r1 [r5 + #0]
-	sw r2 [r5 + #1]
+	movi r5 $MMIO_DISP
+	sw r1 [r5 + #4]
+	sw r2 [r5 + #5]
 
 	.draw_line:
 		beq r3 r0 .done
-		sw r4 [r5 + #2]
+		sw r4 [r5 + #6]
 		subi r3 r3 #1
 		beq r0 r0 .draw_line
 
@@ -257,13 +257,13 @@ gfx_draw_h_line:
 // =============================================================================
 gfx_draw_v_line:
 	push r5
-	movi r5 0xFF07
+	movi r5 $MMIO_DISP
 
 	.draw_line:
 		beq r3 r0 .done
-		sw r1 [r5 + #0]
-		sw r2 [r5 + #1]
-		sw r4 [r5 + #2]
+		sw r1 [r5 + #4]
+		sw r2 [r5 + #5]
+		sw r4 [r5 + #6]
 		addi r2 r2 #1
 		subi r3 r3 #1
 		beq r0 r0 .draw_line
@@ -327,11 +327,11 @@ gfx_draw_line:
 		add r3 r3 r7
 
 	.draw_loop:
-		movi r7 0xFF07
-		sw r1 [r7 + #0]
-		sw r2 [r7 + #1]
+		movi r7 $MMIO_DISP
+		sw r1 [r7 + #4]
+		sw r2 [r7 + #5]
 		lw r4 [r5 + #6]
-		sw r4 [r7 + #2]
+		sw r4 [r7 + #6]
 
 		lw r4 [r5 + #0]
 		bne r1 r4 .continue_step
@@ -380,19 +380,19 @@ gfx_fill_rect:
 	sw r7 [r5 + #2]
 
 	mov r1 r2
-	movi r7 0xFF07
+	movi r7 $MMIO_DISP
 
 	.row_loop:
 		beq r4 r0 .rect_done
 		lw r2 [r5 + #0]
-		sw r2 [r7 + #0]
-		sw r1 [r7 + #1]
+		sw r2 [r7 + #4]
+		sw r1 [r7 + #5]
 		lw r2 [r5 + #1]
 		lw r3 [r5 + #2]
 
 	.col_loop:
 		beq r2 r0 .next_row
-		sw r3 [r7 + #2]
+		sw r3 [r7 + #6]
 		subi r2 r2 #1
 		beq r0 r0 .col_loop
 
@@ -466,9 +466,9 @@ gfx_draw_rect:
 // =============================================================================
 gfx_draw_sprite:
 	push r4
-	movi r4 0xFF07
-	sw r1 [r4 + #0]  // Set DD_X
-	sw r2 [r4 + #1]  // Set DD_Y
+	movi r4 $MMIO_DISP
+	sw r1 [r4 + #4]  // Set DD_X
+	sw r2 [r4 + #5]  // Set DD_Y
 
 	// Multiply width * height to get total pixels (r3 * r4)
 	mov r1 r3
@@ -478,9 +478,9 @@ gfx_draw_sprite:
 	call multiply    // r1 = total pixels
 	pop r7
 
-	movi r4 0xFF30
+	movi r4 $MMIO_DMA
 	sw r5 [r4 + #0]  // Source = Sprite RAM Array (r5)
-	movi r2 0xFF09
+	movi r2 0xFF09 // NOTE, ITS A COLOUR!
 	sw r2 [r4 + #1]  // Dest = Display Draw Trigger
 	sw r1 [r4 + #2]  // Length = total pixels
 	movi r2 #3

@@ -81,7 +81,7 @@ pdot:
 	push r4
 	push r5
 
-	movi r5 0xFF60
+	movi r5 $MMIO_PACK
 
 	lw r7 [r1 + #0]
 	sw r7 [r5 + #0]
@@ -121,7 +121,7 @@ pack_exec_4:
 	push r4
 	push r5
 
-	movi r5 0xFF60
+	movi r5 $MMIO_PACK
 
 	lw r7 [r1 + #0]
 	sw r7 [r5 + #0]

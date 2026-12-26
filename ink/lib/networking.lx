@@ -2,7 +2,7 @@
 // MODULE: Network Interface Card (lib/net.lx)
 //
 // Description:
-//   Hardware driver for the Socket Controller (MMIO 0xFF70 - 0xFF78).
+//   Hardware driver for the Socket Controller (MMIO $MMIO_NET - 0xFF78).
 //   Provides high-level routines for UDP/TCP communication, payload streaming,
 //   and connection state management.
 // =============================================================================
@@ -14,7 +14,7 @@
 // =============================================================================
 net_open_udp_word:
 	push r4
-	movi r4 0xFF70
+	movi r4 $MMIO_NET
 
 	// Set Proto = 3 (UDP Word)
 	movi r2 #3
@@ -43,7 +43,7 @@ net_open_udp_word:
 // =============================================================================
 net_open_tcp_byte:
 	push r4
-	movi r4 0xFF70
+	movi r4 $MMIO_NET
 
 	// Set Proto = 0 (TCP Byte)
 	sw   r0 [r4 + #2]
@@ -72,7 +72,7 @@ net_open_tcp_byte:
 // =============================================================================
 net_set_target:
 	push r4
-	movi r4 0xFF70
+	movi r4 $MMIO_NET
 
 	// DIP_HI = 0 (Enables String Pointer Mode)
 	sw   r0 [r4 + #4]
@@ -92,7 +92,7 @@ net_set_target:
 // =============================================================================
 net_tcp_connect:
 	push r4
-	movi r4 0xFF70
+	movi r4 $MMIO_NET
 
 	// CMD = 3 (CONNECT)
 	movi r1 #3
@@ -124,7 +124,7 @@ net_rx_len:
 // =============================================================================
 net_read_array:
 	push r4
-	movi r4 0xFF70
+	movi r4 $MMIO_NET
 
 	// 1. Block until RXLEN (0xFF78) >= requested length
 	.rx_wait:
@@ -152,7 +152,7 @@ net_read_array:
 // =============================================================================
 net_send_array:
 	push r4
-	movi r4 0xFF70
+	movi r4 $MMIO_NET
 
 	.tx_arr_loop:
 		beq  r2 r0 .tx_arr_fire
@@ -177,7 +177,7 @@ net_send_array:
 // =============================================================================
 net_send_string:
 	push r4
-	movi r4 0xFF70
+	movi r4 $MMIO_NET
 
 	.tx_str_loop:
 		lw   r2 [r1 + #0]
@@ -200,7 +200,7 @@ net_send_string:
 // =============================================================================
 net_close:
 	push r4
-	movi r4 0xFF70
+	movi r4 $MMIO_NET
 	movi r1 #6
 	sw   r1 [r4 + #0]
 	pop r4

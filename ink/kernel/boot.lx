@@ -8,29 +8,29 @@ v_timer: 	.fill k_irq_timer // 8
 
 k_boot:
 	movi r6 [kStack]
-	movi r2 [0xff20] // pic mask
+	movi r2 [$MMIO_PIC] // pic mask
 	movi r1 0x00ff
 	sw r1 [r2 0]
-	sw r0 [kPcbIndex + #0]
+	sw r0 [pcbIndex + #0]
 
 	// Preemptive scheduling at 50ms
-	movi r2 0xFF10
-	movi r1 #10
+	movi r2 $MMIO_PIT
+	movi r1 #50
 	sw r1 [r2 + #1]
 	movi r1 #7
 	sw r1 [r2 + #0]
 
 	// User boundaries: base = 0x3000, limit = 0x4000
-	movi r2 0xFFE1
+	movi r2 $CPU_FLAGS
 	movi r1 0x3000
 	sw   r1 [r2 + #0]
 
-	movi r2 0xFFE2
+	movi r2 $CPU_PLR
 	movi r1 0x4000
 	sw r1 [r2 + #0]
 
 	// Puts user's logical pc (0) into epc for swapping
-	movi r2 0xFFE0
+	movi r2 $CPU_EPC
 	sw r0 [r2 + #0]
 
 	// Switch to ring 1
@@ -59,10 +59,10 @@ k_irq_timer:
 
 
 	// Acknowledge IRQ 0. If we dont it loops forever
-	movi r1 0xFF22
-	sw r0 [r1 + #0]
+	movi r1 $MMIO_PIC
+	sw r0 [r1 + #2]
 
-	movi r1 0xFF00
+	movi r1 $MMIO_CONS
 	movi r2 '!' // '!'
 	sw r2 [r1 + #0]
 

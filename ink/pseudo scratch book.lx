@@ -30,13 +30,13 @@ main:
 	// -------------------------------------------------------------------------
 	.sim_loop:
 		// Check if user clicked window 'X'
-		movi r2 0xFF06 // DD_STUS
-		lw r1 [r2 + #0]
+		movi r2 $MMIO_DISP // DD_STUS
+		lw r1 [r2 + #3]
 		beq r1 r0 .exit
 
 		// Check if user pressed 'R' or 'r' (82 / 114) to re-seed
-		movi r2 0xFF0B // DD_KEY
-		lw r1 [r2 + #0]
+		movi r2 $MMIO_DISP // DD_KEY
+		lw r1 [r2 + #8]
 		movi r3 #82 // 'R'
 		beq r1 r3 .do_reseed
 		movi r3 #114 // 'r'
@@ -136,7 +136,7 @@ render_grid:
 	addi r4 r4 #33 // r4 = grid + 65 (row 1, col 1)
 
 	movi r5 #1 // r5 = y (from 1 to 62)
-	movi r7 0xFF07 // r7 = MMIO base
+	movi r7 $MMIO_DISP // r7 = MMIO base
 
 	.render_y_loop:
 		movi r1 #63
@@ -144,8 +144,8 @@ render_grid:
 
 		// Set row start: X = 1, Y = y
 		movi r1 #1
-		sw r1 [r7 + #0] // DD_X = 1
-		sw r5 [r7 + #1] // DD_Y = y
+		sw r1 [r7 + #4] // DD_X = 1
+		sw r5 [r7 + #5] // DD_Y = y
 
 		movi r3 #62 // r3 = column counter (62 cells)
 

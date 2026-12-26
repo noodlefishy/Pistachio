@@ -305,7 +305,7 @@ printf:
 		movi r2 #37
 		beq r1 r2 .parse_specifier
 
-		movi r2 0xFF00
+		movi r2 $MMIO_CONS
 		sw r1 [r2 + #0]
 
 		movi r7 .next_char
@@ -367,7 +367,7 @@ printf:
 		jalr r0 r7 #0
 
 	.print_char:
-		movi r3 0xFF00
+		movi r3 $MMIO_CONS
 		sw r2 [r3 + #0]
 
 		addi r5 r5 #1
@@ -375,7 +375,7 @@ printf:
 		jalr r0 r7 #0
 
 	.print_percent:
-		movi r3 0xFF00
+		movi r3 $MMIO_CONS
 		movi r2 37
 		sw r2 [r3 + #0]
 		movi r7 .next_char

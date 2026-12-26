@@ -3,7 +3,7 @@ k_syscall:
 	sw r2 [r0 + #61]
 
 	// Print 'h', 'i', '\n' to console (0xFF00)
-	movi r1 0xFF00
+	movi r1 $MMIO_CONS
 	movi r2 #104                  // 'h'
 	sw   r2 [r1 + #0]
 	movi r2 #105                  // 'i'
@@ -21,7 +21,7 @@ k_panic:
 	halt
 
 k_segv_handler:
-	movi r7 0xFF00
+	movi r7 $MMIO_CONS
 
 	movi r2 'S' // 'S'
 	sw r2 [r7 + #0]

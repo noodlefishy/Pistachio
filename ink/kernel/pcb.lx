@@ -35,6 +35,8 @@ pcb_create:
 		beq r7 r0 .init_slot
 
 	.init_slot:
-		movi r7 #1 // set pState to stFree (#1)
-		sw r7 [r4 + $Pcb.stFree]
+		movi r7 #1 // set pState to stReady (#1)
+		sw r7 [r4 + $Pcb.pState]
 
+
+    popm {r4 r5 r7 }

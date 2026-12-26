@@ -2,9 +2,6 @@ main:
 	movi r6 stack
 	syscall #2
 
-//	movi r1 0xFF00
-// 	movi r2 'h'
-//	sw  r2 [r1 + #0]
 	movi r1 2000000
 	.burn_time:
 		subi r1 r1 1

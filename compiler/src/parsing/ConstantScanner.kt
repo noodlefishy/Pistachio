@@ -30,7 +30,7 @@ object ConstantScanner {
 			if (!file.exists() || !file.isFile) continue
 			val tokens = Lexer(file.readText()).tokenise()
 			val lines = groupLines(tokens)
-			val (equs, structs, _) = extractDeclarations(lines, file.name)
+			val [equs, structs, _] = extractDeclarations(lines, file.name)
 			allEqus += equs
 			allStructs += structs
 		}
@@ -199,7 +199,7 @@ object ConstantScanner {
 				var failed = false
 				val tempEntries = mutableListOf<Pair<String, Short>>()
 
-				for ((fieldName, sizeTok) in st.fields) {
+				for ([fieldName, sizeTok] in st.fields) {
 					val fieldSize = tryEvalSingleToken(sizeTok, constants)?.toInt()
 					if (fieldSize == null) {
 						failed = true
@@ -210,7 +210,7 @@ object ConstantScanner {
 				}
 
 				if (!failed) {
-					tempEntries.forEach { (k, v) -> constants[k] = v }
+					tempEntries.forEach { [k, v] -> constants[k] = v }
 					constants["${st.name}.size"] = offset.toShort()
 					structIt.remove()
 					madeProgress = true

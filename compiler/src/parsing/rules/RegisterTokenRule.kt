@@ -15,7 +15,7 @@ class RegisterTokenRule : TokenRule {
         val pairMatch = pairRegex.find(slice)
         if (pairMatch != null && pairMatch.range.first == 0) {
             val lexeme = pairMatch.groupValues[1]
-            val (lo, hi) = when (lexeme.lowercase()) {
+            val [lo, hi] = when (lexeme.lowercase()) {
                 "r12" -> RegisterType.R1 to RegisterType.R2
                 "r23" -> RegisterType.R2 to RegisterType.R3
                 "r34" -> RegisterType.R3 to RegisterType.R4

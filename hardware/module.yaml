@@ -7,6 +7,8 @@ settings:
     release: 17
   kotlin:
     serialization: enabled
+    freeCompilerArgs:
+      - -Xname-based-destructuring=complete
 
 dependencies:
   - $libs.kotlinx.coroutines.core

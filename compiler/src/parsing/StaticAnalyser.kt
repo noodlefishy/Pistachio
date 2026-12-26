@@ -49,7 +49,7 @@ object StaticAnalyser {
 
 		// 2. Subroutine-level ABI & stack balance checks (for scopes containing 'ret')
 		val byScope = statements.groupBy { it.scope }
-		for ((scopeName, body) in byScope) {
+		for ([scopeName, body] in byScope) {
 			if (scopeName.isBlank()) continue
 			val hasRet = body.any { it is MacroRet }
 			if (!hasRet) continue
@@ -395,7 +395,7 @@ object StaticAnalyser {
 			)
 		}
 
-		for ((reg, line) in clobberedCallee) {
+		for ([reg, line] in clobberedCallee) {
 			warnings += CompilerWarning(
 				fileName, line, "Callee-Saved Clobber",
 				"Subroutine '$scopeName' mutates callee-saved '$reg' without pushing it first"

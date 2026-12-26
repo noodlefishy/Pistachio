@@ -111,7 +111,7 @@ class Parser(
 
 		// Mark labels sitting right above data directives on their own line as dataLabels too
 		val stmtByLine = statements.associateBy { it.line }
-		for ((lblLine, lblName) in labelOnlyLineScopes) {
+		for ([lblLine, lblName] in labelOnlyLineScopes) {
 			val nextStmt = statements.firstOrNull { it.line > lblLine }
 			if (nextStmt != null && (nextStmt is DirectiveFillString || nextStmt is DirectiveFillImmediate || nextStmt is DirectiveFillArray || nextStmt is DirectiveSpace)) {
 				ctx.dataLabels += lblName

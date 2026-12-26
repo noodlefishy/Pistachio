@@ -22,7 +22,7 @@ fun handleDecode(args: List<String>) {
 	val binary = readBinaryImage(file)
 
 	val memory = MemoryBus(PhysicalMemory())
-	for ((index, word) in binary.words.withIndex()) {
+	for ([index, word] in binary.words.withIndex()) {
 		memory.ram.internals[(binary.baseAddress + index.toUInt()).toInt()] = word.toShort()
 	}
 
@@ -48,7 +48,7 @@ suspend fun handleHexDumpFile(args: List<String>) {
 	val binary = readBinaryImage(file)
 
 	val memory = MemoryBus(PhysicalMemory())
-	for ((index, word) in binary.words.withIndex()) {
+	for ([index, word] in binary.words.withIndex()) {
 		memory.ram.internals[(binary.baseAddress + index.toUInt()).toInt()] = word.toShort()
 	}
 

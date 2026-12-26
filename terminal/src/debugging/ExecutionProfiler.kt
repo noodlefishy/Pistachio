@@ -67,7 +67,7 @@ class ExecutionProfiler(
 
         val grouped = mutableMapOf<String, MutableMap<String, Long>>()
 
-        for ((symbol, count) in hits) {
+        for ([symbol, count] in hits) {
             if (symbol == "unmapped") continue
             val parent = symbol.substringBefore(".")
             val sub = if (symbol.contains(".")) "." + symbol.substringAfter(".") else "<entry>"
@@ -81,7 +81,7 @@ class ExecutionProfiler(
         var globalTopHotspot = ""
         var globalTopCycles = 0L
 
-        for ((parent, subMap) in sortedParents) {
+        for ([parent, subMap] in sortedParents) {
             val parentTotal = subMap.values.sum()
             val parentPct = (parentTotal.toDouble() / totalCycles.toDouble()) * 100.0
             val barLen = ((parentPct / 100.0) * maxBarWidth).toInt().coerceAtLeast(0)
@@ -97,7 +97,7 @@ class ExecutionProfiler(
                 val sortedSubs = subMap.entries.sortedByDescending { it.value }
                 val subList = sortedSubs.toList()
                 for (j in subList.indices) {
-                    val (subName, subCount) = subList[j]
+                    val [subName, subCount] = subList[j]
                     val subPct = (subCount.toDouble() / totalCycles.toDouble()) * 100.0
                     val subBarLen = ((subPct / 100.0) * maxBarWidth).toInt().coerceAtLeast(0)
 

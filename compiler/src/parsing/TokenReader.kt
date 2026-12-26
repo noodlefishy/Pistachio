@@ -42,6 +42,15 @@ class TokenReader(val tokens: List<Token>, var index: Int = 0) {
         }
     }
 
+    fun nextCallTarget(): Argument {
+        val next = peek()
+        if (next is MnemonicToken) {
+            index++
+            return SymArg(next.lexeme, next.line, next.column)
+        }
+        return nextArg()
+    }
+
     fun nextString(): String {
         val t = tokens.getOrNull(index++)
         if (t is StringLiteralToken) return t.text

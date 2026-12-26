@@ -16,7 +16,7 @@ class ObjectExcreter(
         val machineCode: List<UShort> = Backend.encode(instructions)
         val symbols: MutableList<SymbolTable> = mutableListOf()
 
-        for ((name: String, address: Short) in parser.symbolTable) {
+        for ([name: String, address: Short] in parser.symbolTable) {
             if (!name.startsWith(".") && !name.startsWith("_")) {
                 symbols += SymbolTable(name = name, type = SymbolType.Export, offset = address.toUShort())
             }

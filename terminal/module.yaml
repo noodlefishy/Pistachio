@@ -5,7 +5,9 @@ settings:
   jvm:
     release: 17
     mainClass: io.cuttlefish.MainKt
-
+  kotlin:
+    freeCompilerArgs:
+      - -Xname-based-destructuring=complete
 dependencies:
   - ../compiler
   - ../hardware

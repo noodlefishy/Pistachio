@@ -36,7 +36,7 @@ fun linkUserSources(
 		val isUserSource = File(path).canonicalPath in userFiles
 		ObjectExcreter(getFileOrThrow(path), sharedConstants, emitWarnings = isUserSource).generate()
 	}
-	val linker = Linker(*objects.toTypedArray(), baseAddressUnsedRightNow = baseAddress)
+	val linker = Linker(*objects.toTypedArray(), baseAddressUnusedRightNow = baseAddress)
 	val symbolMap = linker.passOne()
 	val machineCode = linker.passTwo(symbolMap).toList()
 	return LinkedProgram(machineCode, symbolMap)
@@ -74,7 +74,7 @@ fun assembleAndLinkKernel(
 
 	for (obj in objects) {
 		val objBase = baseOffsets[obj]!!
-		for ((relOffset, name, type, addend) in obj.relocationTable) {
+		for ([relOffset, name, type, addend] in obj.relocationTable) {
 			val baseTarget = globalSymbols[name]
 				?: throw LinkerException(obj.header.fileName, name, "Unresolved symbol in kernel")
 			val targetAddr = (baseTarget.toInt() + addend.toInt()).toUShort()

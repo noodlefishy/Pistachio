@@ -29,7 +29,7 @@ suspend fun handleCompileAndRun(args: List<String>) {
 	}
 
 	val memory = MemoryBus(PhysicalMemory())
-	for ((index, word) in linked.words.withIndex()) {
+	for ([index, word] in linked.words.withIndex()) {
 		memory.ram.internals[(baseAddr + index.toUInt()).toInt()] = word.toShort()
 	}
 
@@ -61,7 +61,7 @@ suspend fun handleRun(args: List<String>) {
 	}
 
 	val memory = MemoryBus(PhysicalMemory())
-	for ((index, word) in binary.words.withIndex()) {
+	for ([index, word] in binary.words.withIndex()) {
 		memory.ram.internals[(binary.baseAddress + index.toUInt()).toInt()] = word.toShort()
 	}
 
@@ -84,7 +84,7 @@ suspend fun handleRunOs(args: List<String>) {
 	val flags = CliFlags.parse(args)
 
 	// Resolve kernel sources and userland sources flexibly
-	val (kernelSources, userSources) = when {
+	val [kernelSources, userSources] = when {
 		// 1. Explicit -k flags were passed
 		flags.kernelPaths.isNotEmpty() -> {
 			if (flags.positionalArgs.isEmpty()) {
@@ -132,12 +132,12 @@ suspend fun handleRunOs(args: List<String>) {
 	}
 
 	val memory = MemoryBus(PhysicalMemory(65536))
-	for ((index, word) in kernel.words.withIndex()) {
+	for ([index, word] in kernel.words.withIndex()) {
 		memory.ram.internals[index] = word.toShort()
 	}
 
 	val userBase = MemoryMapRanges.userLandRange.first.toInt() // 0x3000
-	for ((index, word) in user.words.withIndex()) {
+	for ([index, word] in user.words.withIndex()) {
 		memory.ram.internals[userBase + index] = word.toShort()
 	}
 
@@ -150,11 +150,11 @@ suspend fun handleRunOs(args: List<String>) {
 	cpu.flags = 0u
 
 	val combinedSymbols = mutableMapOf<String, UShort>()
-	kernel.symbolMap.forEach { (k, v) ->
+	kernel.symbolMap.forEach { [k, v] ->
 		combinedSymbols["k.$k"] = v
 		combinedSymbols[k] = v
 	}
-	user.symbolMap.forEach { (k, v) ->
+	user.symbolMap.forEach { [k, v] ->
 		if (!combinedSymbols.containsKey(k)) combinedSymbols[k] = v else combinedSymbols["u.$k"] = v
 	}
 

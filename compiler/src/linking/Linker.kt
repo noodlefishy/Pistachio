@@ -7,7 +7,7 @@ import io.cuttlefish.config.GlobalConfig
 import kotlinx.serialization.json.*
 import java.io.*
 
-class Linker(vararg objectFiles: ObjectFile, baseAddressUnsedRightNow: UShort = 0x3000u) {
+class Linker(vararg objectFiles: ObjectFile, baseAddressUnusedRightNow: UShort = 0x3000u) {
     val baseAddress: UShort = 0u
     private val objects = objectFiles.toList()
     private var currentAddress = baseAddress
@@ -32,7 +32,7 @@ class Linker(vararg objectFiles: ObjectFile, baseAddressUnsedRightNow: UShort = 
 
     private fun generateSymbolTable(assignedLayout: Map<File, UShort>): Map<String, UShort> {
         val global: MutableMap<String, UShort> = mutableMapOf()
-        for ((file: File, objectFile: ObjectFile) in groupedByFile) {
+        for ([file: File, objectFile: ObjectFile] in groupedByFile) {
             for ((name, type, offset) in objectFile.symbolTables) {
                 // Ignore imports so we don't accidentally overwrite the true address with the importer's layout address
                 if (type == SymbolType.Import) continue
@@ -79,7 +79,7 @@ class Linker(vararg objectFiles: ObjectFile, baseAddressUnsedRightNow: UShort = 
     // Warning! `copyRawPayloads` depends on the labels to be in the right order for everything to work out
     private fun copyRawPayloads(buffer: Array<UShort>): Array<UShort> {
         var arrayPointer = 3 // Start copying after the bootstrap sequence
-        for ((_, payload) in groupedByFile.values) {
+        for ((payload) in groupedByFile.values) {
             for (byte in payload) {
                 buffer[arrayPointer] = byte
                 arrayPointer++
@@ -91,10 +91,10 @@ class Linker(vararg objectFiles: ObjectFile, baseAddressUnsedRightNow: UShort = 
     private fun relocation(
         buffer: Array<UShort>, labelAddresses: Map<String, UShort>
     ) {
-        for ((file, obj) in groupedByFile) {
+        for ([file, obj] in groupedByFile) {
             val fileBaseAddress = fileBaseAddresses[file]
                 ?: throw IllegalStateException("File layout not assigned for ${file.name} in $fileBaseAddresses")
-            for ((offset1, name, type, addend) in obj.relocationTable) {
+            for ([offset1, name, type, addend] in obj.relocationTable) {
                 val baseTarget = labelAddresses[name]
                     ?: throw LinkerException(file.absolutePath, name, "Unresolved External Symbol")
                 val targetAbsoluteAddress = (baseTarget.toInt() + addend.toInt()).toUShort()
@@ -173,14 +173,14 @@ suspend fun main() {
     File("${mainFsL.absolutePath}.json").writeText(j.encodeToString(mainO))
     File("${mathsFsL.absolutePath}.json").writeText(j.encodeToString(mathsO))
 
-    val linker = Linker(mainO, mathsO, baseAddressUnsedRightNow = 0u)
+    val linker = Linker(mainO, mathsO, baseAddressUnusedRightNow = 0u)
     val p1 = linker.passOne()
     println(p1)
     val p2 = linker.passTwo(p1)
     p2.forEach(::println)
     println("-----")
     val memory = MemoryBus(PhysicalMemory())
-    for ((index, word) in p2.withIndex()) {
+    for ([index, word] in p2.withIndex()) {
         memory.write(index.toUShort(), word.toShort())
     }
     val cpu = Cpu(memory)

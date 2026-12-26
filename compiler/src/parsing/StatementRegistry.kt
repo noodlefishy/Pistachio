@@ -50,7 +50,7 @@ object StatementRegistry {
         "pushm" to { r, line, col -> MacroPushm(r.nextRegisterList(), line, col) },
         "popm" to { r, line, col -> MacroPopm(r.nextRegisterList(), line, col) },
         "movi" to { r, line, col -> MacroMovi(r.nextReg(), r.nextArg(), line, col) },
-        "call" to { r, line, col -> MacroCall(r.nextArg(), line, col) },
+        "call" to { r, line, col -> MacroCall(r.nextCallTarget(), line, col) },
         "ret" to { _, line, col -> MacroRet(line, col) },
         "halt" to { _, line, col -> MacroHalt(line, col) },
         "syscall" to { r, line, col -> MacroSyscall(r.nextArg(), line, col) },

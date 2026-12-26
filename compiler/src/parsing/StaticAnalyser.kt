@@ -209,16 +209,6 @@ object StaticAnalyser {
 					)
 				}
 			}
-
-			is MacroSyscall -> {
-				val v = stmt.tryEvalImm(stmt.arg, context)?.toInt() ?: return
-				if (v !in 1..63) {
-					warnings += CompilerWarning(
-						"${fileName.parentFile.name}/${fileName.name}", stmt.line, "Invalid Syscall",
-						"'syscall #$v' is invalid (must be 1..63; 0 jumps to 0x0000 without trapping)"
-					)
-				}
-			}
 		}
 	}
 

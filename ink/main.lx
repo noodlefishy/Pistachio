@@ -1,6 +1,6 @@
 main:
 	movi r6 stack
-	syscall #2
+	syscall
 
 	movi r1 2000000
 	.burn_time:

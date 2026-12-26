@@ -2,22 +2,37 @@
 
 
 k_panic:
-	halt
+	movi r7 $MMIO_CONS
+	movi r2 'P'
+	sw r2 [r7 + #0]
+	movi r2 'A'
+	sw r2 [r7 + #0]
+	movi r2 'N'
+	sw r2 [r7 + #0]
+	movi r2 'I'
+	sw r2 [r7 + #0]
+	movi r2 'C'
+	sw r2 [r7 + #0]
+	movi r2 '!'
+	sw r2 [r7 + #0]
+	movi r2 '\n'
+	sw r2 [r7 + #0]
 
+	halt
 k_segv_handler:
 	movi r7 $MMIO_CONS
 
-	movi r2 'S' // 'S'
+	movi r2 'S'
 	sw r2 [r7 + #0]
-	movi r2 'E' // 'E'
+	movi r2 'E'
 	sw r2 [r7 + #0]
-	movi r2 'G' // 'G'
+	movi r2 'G'
 	sw r2 [r7 + #0]
-	movi r2 'V' // 'V'
+	movi r2 'V'
 	sw r2 [r7 + #0]
-	movi r2 '!' // '!'
+	movi r2 '!'
 	sw r2 [r7 + #0]
-	movi r2 '\n' // '\n'
+	movi r2 '\n'
 	sw r2 [r7 + #0]
 
 	halt

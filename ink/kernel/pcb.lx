@@ -19,7 +19,7 @@
 
 activePcb:  .fill pcbArray
 pcbIndex:   .fill 0
-nextPid:    .fill 1
+nextPid:    .fill 0
 pcbArray:   .space ($Pcb.size * 4)
 
 

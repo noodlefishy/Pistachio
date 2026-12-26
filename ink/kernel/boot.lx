@@ -11,11 +11,12 @@ k_boot:
 	movi r2 [$MMIO_PIC] // pic mask
 	movi r1 0x00ff
 	sw r1 [r2 0]
-	sw r0 [pcbIndex + #0]
+	movi r1 pcbIndex
+	sw r0 [r1 + #0]
 
-	// Preemptive scheduling at 50ms
+	// Preemptive scheduling at 10ms, 10 is more useful
 	movi r2 $MMIO_PIT
-	movi r1 #50
+	movi r1 #10
 	sw r1 [r2 + #1]
 	movi r1 #7
 	sw r1 [r2 + #0]

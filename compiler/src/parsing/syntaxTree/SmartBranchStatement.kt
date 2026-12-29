@@ -63,10 +63,8 @@ class SmartBranchStatement(
         // LONG TRAMPOLINE: Unconditional Jump (beq r0 r0 target) -> 3 Words
         // -------------------------------------------------------------
         if (op == "beq" && rA == RegisterType.R0 && rB == RegisterType.R0) {
-            context.relocations.add(RelocationTable(address.toUShort(), scopedName, RelocationType.ABS_LUI))
-            context.relocations.add(
-                RelocationTable((address + 1).toShort().toUShort(), scopedName, RelocationType.ABS_LLI)
-            )
+            resolve(target, context, address, RelocationType.ABS_LUI)
+            resolve(target, context, (address + 1).toShort(), RelocationType.ABS_LLI)
 
             return listOf(
                 Instruction.Lui(RegisterType.R7, 0),
@@ -82,8 +80,8 @@ class SmartBranchStatement(
             val luiAddr = (address + 1).toShort()
             val lliAddr = (address + 2).toShort()
 
-            context.relocations.add(RelocationTable(luiAddr.toUShort(), scopedName, RelocationType.ABS_LUI))
-            context.relocations.add(RelocationTable(lliAddr.toUShort(), scopedName, RelocationType.ABS_LLI))
+            resolve(target, context, luiAddr, RelocationType.ABS_LUI)
+            resolve(target, context, lliAddr, RelocationType.ABS_LLI)
 
             return listOf(
                 Instruction.Beq(rA, rB, 3),                            // If equal, skip over the long jump!
@@ -99,8 +97,8 @@ class SmartBranchStatement(
         val luiAddr = (address + 2).toShort()
         val lliAddr = (address + 3).toShort()
 
-        context.relocations.add(RelocationTable(luiAddr.toUShort(), scopedName, RelocationType.ABS_LUI))
-        context.relocations.add(RelocationTable(lliAddr.toUShort(), scopedName, RelocationType.ABS_LLI))
+        resolve(target, context, luiAddr, RelocationType.ABS_LUI)
+        resolve(target, context, lliAddr, RelocationType.ABS_LLI)
 
         return listOf(
             Instruction.Beq(rA, rB, 1),                           // Skip next line if condition met

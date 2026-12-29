@@ -168,6 +168,9 @@ class Parser(
 							stmt.isLong = true
 							needsRelaxation = true
 						}
+					} else if (stmt.target is SymArg && !stmt.target.name.startsWith(".")) {
+						stmt.isLong = true
+						needsRelaxation = true
 					}
 				}
 			}

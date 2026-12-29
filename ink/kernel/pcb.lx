@@ -19,7 +19,7 @@
 
 activePcb:  .fill pcbArray
 pcbIndex:   .fill 0
-nextPid:    .fill 0
+nextPid:    .fill 1
 pcbArray:   .space ($Pcb.size * 4)
 
 
@@ -31,12 +31,46 @@ pcb_create:
 	movi r4 pcbArray
 	movi r5 #4 // 4 pcb slots
 	.find_free:
+		beq r0 r5 .done
+
 		lw r7 [r4 + $Pcb.pState]
 		beq r7 r0 .init_slot
+		addi r4 r4 $Pcb.size // Next index
+		subi r5 r5 #1 // Less work to check
+		b .find_free
 
 	.init_slot:
 		movi r7 #1 // set pState to stReady (#1)
 		sw r7 [r4 + $Pcb.pState]
 
+		// Store memory bounds & starting pc
+		sw r1 [r4 + $Pcb.pBase]
+		sw r2 [r4 + $Pcb.pLimit]
+		sw r3 [r4 + $Pcb.pNxpc]
 
-    popm {r4 r5 r7 }
+		// Clear saved regisers
+		sw r0 [r4 + $Pcb.pr1]
+		sw r0 [r4 + $Pcb.pr2]
+		sw r0 [r4 + $Pcb.pr3]
+		sw r0 [r4 + $Pcb.pr4]
+		sw r0 [r4 + $Pcb.pr5]
+		sw r0 [r4 + $Pcb.pr6]
+		sw r0 [r4 + $Pcb.pr7]
+
+		// PID = nextPid += 1
+
+		movi r5 nextPid
+		lw r7 [r5 + #0]
+		sw r7 [r4 + $Pcb.pPid]
+		addi r7 r7 #1
+		sw r7 [r5 + #0]
+
+		mov r1 r4 // move pointer to new pcb
+		popm { r4 r5 r7 }
+		ret
+
+	.done:
+		clr r1
+		popm {r4 r5 r7}
+		ret
+//    popm {r4 r5 r7 }

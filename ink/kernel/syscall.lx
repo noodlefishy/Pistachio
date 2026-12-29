@@ -4,80 +4,28 @@ k_syscall:
 	sw r1 [r0 + #62]
 	sw r2 [r0 + #61]
 	sw r3 [r0 + #60]
-    sw r4 [r0 + #59]
-    sw r5 [r0 + #58]
-    sw r6 [r0 + #57]
-    sw r7 [r0 + #56]
+	sw r4 [r0 + #59]
+	sw r5 [r0 + #58]
+	sw r6 [r0 + #57]
+	sw r7 [r0 + #56]
 
+	movi r6 kStack
 
-
-	movi r3 3 // 3 == register? temperarily
-	beq r1 r3 k_syscall_register
-
-//	// Print 'h', 'i', '\n' to console (0xFF00)
-//	movi r1 $MMIO_CONS
-//	movi r2 #104                  // 'h'
-//	sw   r2 [r1 + #0]
-//	movi r2 #105                  // 'i'
-//	sw   r2 [r1 + #0]
-//	movi r2 #10                   // '\n'
-//	sw   r2 [r1 + #0]
-
-	lw r1 [r0 + #62]
-	lw r2 [r0 + #61]
-	lw r3 [r0 + #60]
-	lw r4 [r0 + #59]
-	lw r5 [r0 + #58]
-	lw r6 [r0 + #57] // @suppress
-	lw r7 [r0 + #56]
-	jalr r0 r0 #15
-
-
-k_syscall_register:
-	movi r2 pcbIndex
-
-	// pcbIndex = nextPid
-	lw r1 [pcbIndex + 1] // next pid
-	sw r1 [pcbIndex + 0]
-
-
-	// pcbIndex = nextPid; if nextPid == 1, nextpid = 0 if nextPid == 0, nextPid = 1 else kernel panic
+	// Temporary smoke-test syscall: r1 == 1 prints char in r2
 	movi r3 #1
-	beq r1 r3 .setZero
-	beq r1 r0 .setOne
-	b k_panic
+	beq r1 r3 .sys_putc
+	b .done
 
-	.setZero:
-		sw r0 [pcbIndex + 1]
-		b .cont_after_if_else
-	.setOne:
-		sw r3 [pcbIndex + 1]
-		b .cont_after_if_else
+	.sys_putc:
+		movi r3 $MMIO_CONS
+		sw r2 [r3 + #0]
 
-	.cont_after_if_else:
-		movi r1 pcbIndex
-		lw r1 [pcbIndex + 0] // 0
-		mov r3 r1
-		movi r2 $Pcb.size
-		call multiply
-		movi r2 pcbArray
-		// r1 = offset, r2 = pcbArray, r3 = pcbIndex
-
-		add r2 r1 r2 // r1 = offseted address
-
+	.done:
 		lw r1 [r0 + #62]
-		sw r1 [r2 + $Pcb.pr1]
-		lw r1 [r0 + #61]
-		sw r1 [r2 + $Pcb.pr2]
-		lw r1 [r0 + #60]
-		sw r1 [r2 + $Pcb.pr3]
-		lw r1 [r0 + #59]
-		sw r1 [r2 + $Pcb.pr4]
-		lw r1 [r0 + #58]
-		sw r1 [r2 + $Pcb.pr5]
-		lw r1 [r0 + #57]
-		sw r1 [r2 + $Pcb.pr6]
-		lw r1 [r0 + #56]
-		sw r1 [r2 + $Pcb.pr7]
-//k_save_registers:
-
+		lw r2 [r0 + #61]
+		lw r3 [r0 + #60]
+		lw r4 [r0 + #59]
+		lw r5 [r0 + #58]
+		lw r6 [r0 + #57]
+		lw r7 [r0 + #56]
+		jalr r0 r0 #15

@@ -8,7 +8,7 @@ sleep_ms:
 	push r4
 	push r5
 
-	movi r4 $MMIO_PIC
+	movi r4 $MMIO_PIT
 
 	// 1. Stop timer & Clear Status
 	sw r0 [r4 + #0]       // PIT_CTRL = 0

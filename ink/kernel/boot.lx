@@ -7,38 +7,47 @@ v_timer: 	.fill k_irq_timer // 8
 .space 55 	// space
 
 k_boot:
-	movi r6 [kStack]
-	movi r2 [$MMIO_PIC] // pic mask
-	movi r1 0x00ff
-	sw r1 [r2 0]
+	movi r6 kStack
+
+	// Only unmask IRQ 0 (timer) so IRQ 7 never collides with vRti (0x0F)
+	movi r2 $MMIO_PIC
+	movi r1 0x0001
+	sw r1 [r2 + #0]
+
+	// Create Process 1: pBase=0, pLimit=0x3000, entry=program_1
+	clr r1
+	movi r2 0x3000
+	movi r3 program_1
+	call pcb_create
+	movi r2 p1Stack
+	sw r2 [r1 + $Pcb.pr6]
+
+	// Create Process 2: pBase=0, pLimit=0x3000, entry=program_2
+	clr r1
+	movi r2 0x3000
+	movi r3 program_2
+	call pcb_create
+	movi r2 p2Stack
+	sw r2 [r1 + $Pcb.pr6]
+
+	// Start with Process 1 (pcbArray[0])
 	movi r1 pcbIndex
 	sw r0 [r1 + #0]
+	movi r1 pcbArray
+	movi r2 activePcb
+	sw r1 [r2 + #0]
+	movi r2 #2 // stRunning
+	sw r2 [r1 + $Pcb.pState]
 
-	// Preemptive scheduling at 10ms, 10 is more useful
+	// Start PIT last: 10ms periodic with IRQ enabled (1 | 2 | 4 = 7)
 	movi r2 $MMIO_PIT
 	movi r1 #10
 	sw r1 [r2 + #1]
 	movi r1 #7
 	sw r1 [r2 + #0]
 
-	// User boundaries: base = 0x3000, limit = 0x4000
-	movi r2 $CPU_FLAGS
-	movi r1 0x3000
-	sw   r1 [r2 + #0]
-
-	movi r2 $CPU_PLR
-	movi r1 0x4000
-	sw r1 [r2 + #0]
-
-	// Puts user's logical pc (0) into epc for swapping
-	movi r2 $CPU_EPC
-	sw r0 [r2 + #0]
-
-	// Switch to ring 1
-	jalr r0 r0 #15
-
-
-
+	// Enter Process 1 via the exact same path as a context switch
+	b restore_and_rti
 
 k_irq_timer:
     sw r1 [r0 + #62]
@@ -49,36 +58,16 @@ k_irq_timer:
     sw r6 [r0 + #57]
     sw r7 [r0 + #56]
 
-	movi r1 [string_s]
-	call str_len
-	movi r2 [strInt]
-	sw r1 [r2 + 0]
-	movi r1 [strInts]
-	call printf
+	movi r6 kStack
 
-
-
-
-	// Acknowledge IRQ 0. If we dont it loops forever
+	// Acknowledge IRQ 0 so it doesn't re-fire immediately
 	movi r1 $MMIO_PIC
 	sw r0 [r1 + #2]
 
-	movi r1 $MMIO_CONS
-	movi r2 '!' // '!'
-	sw r2 [r1 + #0]
+	call save_context
+	call pick_next_pcb
+	b restore_and_rti
 
-	lw r1 [r0 + #62]
-	lw r2 [r0 + #61]
-	lw r3 [r0 + #60]
-	lw r4 [r0 + #59]
-	lw r5 [r0 + #58]
-	lw r6 [r0 + #57] // @suppress
-	lw r7 [r0 + #56]
-	jalr r0 r0 #15
-
-
-
-strInts: .fill "It is %d long"
-strInt: .space 1
-string_s: .fill "Hello World"
-kStack: .space 32
+kStack:  .space 32
+p1Stack: .space 32
+p2Stack: .space 32

@@ -1,13 +1,103 @@
+// Copies scratch [r0 + #56..#62] and hardware epc into activePcb
+save_context:
+	movi r1 activePcb
+	lw r2 [r1 + #0]
 
+	lw r1 [r0 + #62]
+	sw r1 [r2 + $Pcb.pr1]
+	lw r1 [r0 + #61]
+	sw r1 [r2 + $Pcb.pr2]
+	lw r1 [r0 + #60]
+	sw r1 [r2 + $Pcb.pr3]
+	lw r1 [r0 + #59]
+	sw r1 [r2 + $Pcb.pr4]
+	lw r1 [r0 + #58]
+	sw r1 [r2 + $Pcb.pr5]
+	lw r1 [r0 + #57]
+	sw r1 [r2 + $Pcb.pr6]
+	lw r1 [r0 + #56]
+	sw r1 [r2 + $Pcb.pr7]
 
+	movi r1 $CPU_EPC
+	lw r1 [r1 + #0]
+	sw r1 [r2 + $Pcb.pNxpc]
 
+	// Outgoing task becomes stReady (1)
+	movi r1 #1
+	sw r1 [r2 + $Pcb.pState]
+	ret
 
+// Advances pcbIndex round-robin (0..3) to the next stReady (1) slot
+pick_next_pcb:
+	pushm { r4 r5 r7 }
 
-sched_tick:
-// Hmmm, I was so sheduling it
+	movi r2 pcbIndex
+	lw r1 [r2 + #0]
+	movi r4 #4
 
+	.next_try:
+		// index = (index + 1) & 3
+		addi r1 r1 #1
+		movi r3 #3
+		and r1 r1 r3
 
+		// pcbPtr = pcbArray + index * 16
+		mov r3 r1
+		add r3 r3 r3
+		add r3 r3 r3
+		add r3 r3 r3
+		add r3 r3 r3
+		movi r5 pcbArray
+		add r5 r5 r3
 
+		lw r3 [r5 + $Pcb.pState]
+		movi r7 #1
+		beq r3 r7 .found
 
+		subi r4 r4 #1
+		bne r4 r0 .next_try
+
+	// No runnable task left
+	b k_panic
+
+	.found:
+		movi r2 pcbIndex
+		sw r1 [r2 + #0]
+
+		movi r2 activePcb
+		sw r5 [r2 + #0]
+
+		// Mark incoming task stRunning (2)
+		movi r3 #2
+		sw r3 [r5 + $Pcb.pState]
+
+		popm { r4 r5 r7 }
+		ret
+
+// Loads activePcb into hardware regs and drops to Ring 1 (does not return)
 restore_and_rti:
-// Hmmmm, i was so context switching it
+	movi r1 activePcb
+	lw r2 [r1 + #0]
+
+	movi r3 $CPU_PBR
+	lw r1 [r2 + $Pcb.pBase]
+	sw r1 [r3 + #0]
+
+	movi r3 $CPU_PLR
+	lw r1 [r2 + $Pcb.pLimit]
+	sw r1 [r3 + #0]
+
+	movi r3 $CPU_EPC
+	lw r1 [r2 + $Pcb.pNxpc]
+	sw r1 [r3 + #0]
+
+	// Restore r2 LAST because it holds the pcb pointer!
+	lw r1 [r2 + $Pcb.pr1]
+	lw r3 [r2 + $Pcb.pr3]
+	lw r4 [r2 + $Pcb.pr4]
+	lw r5 [r2 + $Pcb.pr5]
+	lw r6 [r2 + $Pcb.pr6]
+	lw r7 [r2 + $Pcb.pr7]
+	lw r2 [r2 + $Pcb.pr2]
+
+	jalr r0 r0 #15

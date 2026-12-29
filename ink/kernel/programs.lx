@@ -1,19 +1,14 @@
+// ink/kernel/programs.lx
 program_1:
-
-	.start:
-		movi r1 .s1
-		call prints
-		b .start
-//	jalr r0 r0 15
-
-	.s1: .fill "Hello from program 1"
-
+	.loop:
+		movi r1 #1
+		movi r2 '1'
+		syscall
+		b .loop
 
 program_2:
-	.start:
-		movi r1 .s1
-		call prints
-		b .start
-//	jalr r0 r0 15
-
-	.s1: .fill "Hello from program 2"
+	.loop:
+		movi r1 #1
+		movi r2 '2'
+		syscall
+		b .loop
